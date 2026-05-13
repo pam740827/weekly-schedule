@@ -1,0 +1,625 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>Weekly Schedule</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;}
+:root{
+  --row-h:28px;--time-w:80px;--col-w:130px;
+  --accent:#d9748a;--accent-dark:#c4607a;
+  --bg:#ffffff;--bg2:#f8f8f6;
+  --border:rgba(0,0,0,0.1);--border2:rgba(0,0,0,0.18);
+  --text:#1a1a1a;--text2:#666;--text3:#999;
+}
+@media(prefers-color-scheme:dark){
+  :root{--bg:#1a1a1a;--bg2:#252525;--border:rgba(255,255,255,0.1);--border2:rgba(255,255,255,0.2);--text:#f0f0f0;--text2:#aaa;--text3:#666;}
+}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;font-size:12px;background:var(--bg);color:var(--text);min-height:100vh;}
+#app{max-width:1300px;margin:0 auto;padding-bottom:40px;}
+
+/* Header */
+#cal-header{padding:10px 16px;display:flex;align-items:center;gap:8px;flex-wrap:wrap;position:sticky;top:0;z-index:50;box-shadow:0 2px 8px rgba(0,0,0,0.15);background:var(--accent);transition:background 0.3s;}
+#cal-title{font-size:17px;font-weight:600;color:#fff;white-space:nowrap;}
+.hsel{font-size:12px;font-weight:500;padding:5px 26px 5px 9px;border-radius:7px;border:1.5px solid rgba(255,255,255,0.5);background:rgba(255,255,255,0.15) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='white' d='M6 8L1 3h10z'/%3E%3C/svg%3E") no-repeat right 7px center;color:#fff;cursor:pointer;appearance:none;min-width:110px;}
+.hsel option{background:#555;color:#fff;}
+.hbtn{padding:5px 12px;border-radius:6px;border:1.5px solid rgba(255,255,255,0.5);background:transparent;color:#fff;font-size:12px;cursor:pointer;transition:background 0.15s;white-space:nowrap;}
+.hbtn:hover{background:rgba(255,255,255,0.18);}
+.hbtn.active-btn{background:rgba(255,255,255,0.3);}
+#header-right{margin-left:auto;display:flex;align-items:center;gap:8px;flex-wrap:wrap;}
+
+/* Mode tabs */
+#mode-bar{display:flex;gap:4px;background:rgba(0,0,0,0.15);padding:3px;border-radius:8px;}
+.mode-tab{padding:4px 12px;border-radius:6px;font-size:11px;font-weight:500;color:rgba(255,255,255,0.7);cursor:pointer;transition:all 0.15s;border:none;background:transparent;}
+.mode-tab.active{background:#fff;color:var(--accent);}
+
+/* View-all bar */
+#view-all-bar{display:none;padding:8px 16px;background:var(--bg2);border-bottom:1px solid var(--border2);flex-wrap:wrap;gap:8px;align-items:center;}
+#view-all-bar.visible{display:flex;}
+#view-all-bar .bar-label{font-size:11px;font-weight:600;color:var(--text2);margin-right:4px;}
+.person-chip{display:inline-flex;align-items:center;gap:5px;padding:4px 10px;border-radius:20px;font-size:11px;font-weight:500;cursor:pointer;border:2px solid transparent;transition:all 0.15s;user-select:none;}
+.person-chip .chip-dot{width:9px;height:9px;border-radius:50%;flex-shrink:0;}
+.person-chip.checked{opacity:1;}
+.person-chip.unchecked{opacity:0.4;}
+#overlap-legend{margin-left:auto;font-size:10px;color:var(--text3);display:flex;align-items:center;gap:5px;}
+#overlap-legend .ov-box{width:12px;height:12px;border-radius:3px;background:repeating-linear-gradient(45deg,#f87171,#f87171 2px,#fca5a5 2px,#fca5a5 5px);}
+
+/* Calendar */
+#cal-wrap{overflow-x:auto;}
+#cal-table{border-collapse:collapse;min-width:960px;width:100%;}
+.th-corner{background:var(--bg2);border:0.5px solid var(--border);width:var(--time-w);}
+.th-day{color:#fff;font-weight:500;font-size:13px;text-align:center;height:46px;border:0.5px solid rgba(255,255,255,0.25);min-width:var(--col-w);transition:background 0.3s;}
+.time-cell{width:var(--time-w);font-size:10px;color:var(--text3);text-align:right;padding-right:8px;vertical-align:top;padding-top:3px;border-right:2px solid var(--border2);border-bottom:0.5px solid var(--border);white-space:nowrap;background:var(--bg2);user-select:none;}
+.time-cell.hour{color:var(--text2);font-size:11px;border-bottom:1px solid var(--border2);}
+.time-cell.half{color:var(--text3);font-size:9px;}
+.day-cell{border:0.5px solid var(--border);position:relative;cursor:pointer;transition:background 0.1s;min-width:var(--col-w);height:var(--row-h);}
+.day-cell:hover{background:var(--bg2);}
+.day-cell.hour-border{border-bottom:1px solid var(--border2);}
+.day-cell.half-border{border-bottom:0.5px dashed var(--border);}
+
+/* Event blocks */
+.event-block{position:absolute;border-radius:5px;padding:2px 5px;font-size:10px;font-weight:500;z-index:5;overflow:hidden;display:flex;flex-direction:column;justify-content:center;user-select:none;line-height:1.3;border:1px solid rgba(0,0,0,0.1);transition:opacity 0.15s;}
+.event-block.editable{cursor:grab;left:2px;right:2px;}
+.event-block.editable:hover{opacity:0.88;}
+.event-block.editable.dragging{opacity:0.4;cursor:grabbing;}
+/* In view-all mode: side-by-side within cell */
+.event-block.readonly{cursor:default;pointer-events:none;}
+.ev-title{font-weight:600;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;}
+.ev-time{font-size:9px;opacity:0.75;}
+.ev-owner{font-size:8px;opacity:0.7;font-style:italic;}
+.ev-del{position:absolute;top:2px;right:4px;font-size:11px;cursor:pointer;opacity:0;transition:opacity 0.15s;background:none;border:none;padding:0;line-height:1;color:inherit;}
+.event-block:hover .ev-del{opacity:0.8;}
+.ev-resize{position:absolute;bottom:0;left:0;right:0;height:6px;cursor:ns-resize;background:rgba(0,0,0,0.1);border-radius:0 0 4px 4px;}
+
+/* Overlap highlight */
+.overlap-block{position:absolute;left:0;right:0;background:repeating-linear-gradient(45deg,rgba(248,113,113,0.35),rgba(248,113,113,0.35) 3px,rgba(252,165,165,0.15) 3px,rgba(252,165,165,0.15) 7px);border-left:3px solid #ef4444;z-index:4;pointer-events:none;border-radius:3px;}
+
+/* Modals */
+.modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.4);z-index:100;align-items:center;justify-content:center;}
+.modal-overlay.open{display:flex;}
+.modal{background:var(--bg);border-radius:14px;border:0.5px solid var(--border2);padding:22px 24px 20px;width:340px;max-width:92vw;box-shadow:0 8px 32px rgba(0,0,0,0.2);}
+.modal h3{font-size:15px;font-weight:600;margin-bottom:14px;}
+.modal label{font-size:11px;color:var(--text2);display:block;margin-bottom:3px;margin-top:10px;}
+.modal input[type=text],.modal input[type=time]{width:100%;font-size:13px;padding:7px 9px;border-radius:7px;border:1px solid var(--border2);background:var(--bg2);color:var(--text);outline:none;transition:border-color 0.2s;}
+.modal input:focus{border-color:var(--accent);}
+.time-row{display:flex;gap:8px;}
+.time-row>div{flex:1;}
+.color-row{display:flex;gap:7px;margin-top:7px;flex-wrap:wrap;}
+.color-swatch{width:24px;height:24px;border-radius:50%;cursor:pointer;border:2.5px solid transparent;transition:transform 0.1s,border-color 0.15s;}
+.color-swatch:hover{transform:scale(1.2);}
+.color-swatch.selected{border-color:var(--text);transform:scale(1.15);}
+.modal-btns{display:flex;gap:8px;margin-top:16px;justify-content:flex-end;}
+.modal-btns button{padding:7px 16px;border-radius:7px;font-size:12px;cursor:pointer;border:1px solid var(--border2);background:transparent;color:var(--text);transition:background 0.1s;}
+.modal-btns button:hover{background:var(--bg2);}
+.modal-btns button.primary{background:var(--accent);color:#fff;border-color:var(--accent);}
+.modal-btns button.primary:hover{background:var(--accent-dark);}
+.modal-btns button.danger{color:#e24b4a;border-color:rgba(226,75,74,0.3);}
+.modal-btns button.danger:hover{background:rgba(226,75,74,0.08);}
+.person-row{display:flex;align-items:center;gap:8px;padding:7px 8px;border-radius:8px;border:0.5px solid var(--border);margin-bottom:6px;background:var(--bg2);}
+.person-dot{width:12px;height:12px;border-radius:50%;flex-shrink:0;}
+.person-name-label{flex:1;font-size:13px;font-weight:500;}
+.person-cur-badge{font-size:10px;color:var(--text3);}
+.person-del-btn{font-size:11px;background:none;border:none;color:var(--text3);cursor:pointer;padding:2px 6px;border-radius:4px;transition:background 0.1s,color 0.1s;}
+.person-del-btn:hover{background:rgba(226,75,74,0.1);color:#e24b4a;}
+#add-person-row{display:flex;gap:8px;margin-top:10px;}
+#new-person-input{flex:1;font-size:13px;padding:7px 9px;border-radius:7px;border:1px solid var(--border2);background:var(--bg2);color:var(--text);outline:none;}
+#new-person-input:focus{border-color:var(--accent);}
+#add-person-btn{padding:7px 14px;border-radius:7px;font-size:12px;cursor:pointer;border:none;background:var(--accent);color:#fff;white-space:nowrap;}
+
+/* Context menu */
+#ctx-menu{display:none;position:fixed;z-index:300;background:var(--bg);border:0.5px solid var(--border2);border-radius:10px;box-shadow:0 4px 20px rgba(0,0,0,0.18);padding:5px 0;min-width:180px;}
+#ctx-menu.open{display:block;}
+.ctx-item{display:flex;align-items:center;gap:9px;padding:8px 14px;font-size:12px;cursor:pointer;color:var(--text);transition:background 0.1s;white-space:nowrap;}
+.ctx-item:hover{background:var(--bg2);}
+.ctx-item.disabled{color:var(--text3);cursor:default;pointer-events:none;}
+.ctx-item.danger{color:#e24b4a;}
+.ctx-item.danger:hover{background:rgba(226,75,74,0.08);}
+.ctx-sep{height:0.5px;background:var(--border);margin:4px 0;}
+.ctx-icon{font-size:13px;width:16px;text-align:center;flex-shrink:0;}
+
+#saved-toast{position:fixed;bottom:24px;right:24px;background:#1a1a1a;color:#fff;padding:8px 18px;border-radius:8px;font-size:12px;opacity:0;transform:translateY(8px);transition:opacity 0.3s,transform 0.3s;pointer-events:none;z-index:200;}
+#saved-toast.show{opacity:1;transform:translateY(0);}
+</style>
+</head>
+<body>
+<div id="app">
+  <div id="cal-header">
+    <div id="cal-title">Weekly Schedule</div>
+
+    <!-- Mode tabs -->
+    <div id="mode-bar">
+      <button class="mode-tab active" id="tab-single">個人模式</button>
+      <button class="mode-tab" id="tab-all">家庭總覽</button>
+    </div>
+
+    <!-- Single mode controls -->
+    <div id="single-controls" style="display:flex;align-items:center;gap:8px;">
+      <select class="hsel" id="person-select"></select>
+      <select class="hsel" id="semester-select">
+        <option value="fall">🍂 Fall</option>
+        <option value="spring">🌸 Spring</option>
+        <option value="summer">☀️ Summer</option>
+        <option value="winter">❄️ Winter</option>
+      </select>
+    </div>
+
+    <!-- View-all semester selector -->
+    <div id="all-controls" style="display:none;align-items:center;gap:8px;">
+      <select class="hsel" id="all-semester-select">
+        <option value="fall">🍂 Fall</option>
+        <option value="spring">🌸 Spring</option>
+        <option value="summer">☀️ Summer</option>
+        <option value="winter">❄️ Winter</option>
+      </select>
+    </div>
+
+    <div id="header-right">
+      <button class="hbtn" id="btn-manage">👥 成員</button>
+      <button class="hbtn" id="btn-add" style="display:inline-block">＋ 新增</button>
+      <button class="hbtn" id="btn-save" style="display:inline-block">💾 儲存</button>
+      <button class="hbtn" id="btn-clear" style="display:inline-block">清除</button>
+    </div>
+  </div>
+
+  <!-- View-all: person chips -->
+  <div id="view-all-bar">
+    <span class="bar-label">顯示：</span>
+    <div id="person-chips"></div>
+    <div id="overlap-legend"><div class="ov-box"></div>時間重疊</div>
+  </div>
+
+  <div id="saved-toast"></div>
+  <div id="cal-wrap">
+    <table id="cal-table">
+      <thead><tr>
+        <th class="th-corner th-day"></th>
+        <th class="th-day">Monday</th><th class="th-day">Tuesday</th>
+        <th class="th-day">Wednesday</th><th class="th-day">Thursday</th>
+        <th class="th-day">Friday</th><th class="th-day">Saturday</th>
+        <th class="th-day">Sunday</th>
+      </tr></thead>
+      <tbody id="cal-body"></tbody>
+    </table>
+  </div>
+</div>
+
+<!-- Context Menu -->
+<div id="ctx-menu">
+  <div class="ctx-item" id="ctx-copy"><span class="ctx-icon">📋</span>複製此活動</div>
+  <div class="ctx-item" id="ctx-copy-day"><span class="ctx-icon">📅</span>複製整天活動</div>
+  <div class="ctx-sep"></div>
+  <div class="ctx-item" id="ctx-paste"><span class="ctx-icon">📌</span>貼上到此格</div>
+  <div class="ctx-item" id="ctx-paste-day"><span class="ctx-icon">🗓</span>貼上整天到此欄</div>
+  <div class="ctx-sep"></div>
+  <div class="ctx-item" id="ctx-edit"><span class="ctx-icon">✏️</span>編輯</div>
+  <div class="ctx-item danger" id="ctx-delete"><span class="ctx-icon">🗑</span>刪除</div>
+</div>
+
+<!-- Manage Members -->
+<div class="modal-overlay" id="manage-overlay">
+  <div class="modal" style="width:360px">
+    <h3>👥 管理成員</h3>
+    <div id="person-list"></div>
+    <div id="add-person-row">
+      <input type="text" id="new-person-input" placeholder="輸入新成員姓名" maxlength="30"/>
+      <button id="add-person-btn">新增</button>
+    </div>
+    <div class="modal-btns"><button id="manage-close">關閉</button></div>
+  </div>
+</div>
+
+<!-- Event Modal -->
+<div class="modal-overlay" id="event-overlay">
+  <div class="modal">
+    <h3 id="modal-title">新增活動</h3>
+    <label>活動名稱</label>
+    <input type="text" id="ev-name" placeholder="e.g. English Class"/>
+    <label>時間</label>
+    <div class="time-row">
+      <div><label style="margin-top:0">開始</label><input type="time" id="ev-start" step="1800"/></div>
+      <div><label style="margin-top:0">結束</label><input type="time" id="ev-end" step="1800"/></div>
+    </div>
+    <label>顏色</label>
+    <div class="color-row" id="color-row"></div>
+    <div class="modal-btns">
+      <button class="danger" id="modal-delete" style="display:none;margin-right:auto">刪除</button>
+      <button id="modal-cancel">取消</button>
+      <button class="primary" id="modal-save">儲存</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const START_H=0,END_H=24,SLOTS=(END_H-START_H)*2,ROW_H=28;
+const PERSONS_KEY='wk_persons_v4';
+const SEMESTERS=['fall','spring','summer','winter'];
+const COLORS=[
+  {bg:'#f9c5d1',text:'#7a2038'},{bg:'#fde68a',text:'#78350f'},
+  {bg:'#a7f3d0',text:'#065f46'},{bg:'#bfdbfe',text:'#1e3a8a'},
+  {bg:'#ddd6fe',text:'#3b0764'},{bg:'#fed7aa',text:'#7c2d12'},
+  {bg:'#bbf7d0',text:'#14532d'},{bg:'#f5d0fe',text:'#581c87'},
+  {bg:'#99f6e4',text:'#134e4a'},{bg:'#fecaca',text:'#7f1d1d'},
+  {bg:'#e0f2fe',text:'#0c4a6e'},{bg:'#fef9c3',text:'#713f12'},
+];
+const PERSON_COLORS=['#d9748a','#7a9fd4','#6bbf8e','#e8a055','#a87dd4','#d4a0c0','#5bbfbf','#c4a055'];
+
+let persons=[],currentPid=null,currentSem='fall';
+let viewMode='single'; // 'single' | 'all'
+let visiblePersons=new Set(); // for view-all mode
+let allSem='fall';
+let events=[],editId=null,selectedColor=0,pendingCell=null,resizeState=null;
+let clipboard=null,ctxTarget=null;
+
+const $=id=>document.getElementById(id);
+function slotToTime(s){const t=START_H*60+s*30;return`${String(Math.floor(t/60)).padStart(2,'0')}:${String(t%60).padStart(2,'0')}`;}
+function timeToSlot(t){const[h,m]=t.split(':').map(Number);return(h-START_H)*2+(m>=30?1:0);}
+function fmt12(t){const[h,m]=t.split(':').map(Number);if(h===0&&m===0)return'12:00 AM';if(h===12&&m===0)return'12:00 PM';return`${h%12||12}:${String(m).padStart(2,'0')} ${h>=12?'PM':'AM'}`;}
+function getCell(d,s){return document.querySelector(`td[data-day="${d}"][data-slot="${s}"]`);}
+function evKey(pid,sem){return`wk_ev_${pid}_${sem}`;}
+function curPerson(){return persons.find(p=>p.id===currentPid);}
+
+// Persons
+function loadPersons(){
+  try{const r=localStorage.getItem(PERSONS_KEY);if(r){persons=JSON.parse(r);return;}}catch(e){}
+  persons=[{id:'person1',name:'Person 1',color:PERSON_COLORS[0]},{id:'person2',name:'Person 2',color:PERSON_COLORS[1]}];
+}
+function savePersons(){localStorage.setItem(PERSONS_KEY,JSON.stringify(persons));}
+function loadEvents(pid,sem){try{const r=localStorage.getItem(evKey(pid,sem));if(r)return JSON.parse(r);}catch(e){}return[];}
+function saveCurrentEvents(){localStorage.setItem(evKey(currentPid,currentSem),JSON.stringify(events));}
+
+// Mode switching
+function setMode(mode){
+  viewMode=mode;
+  $('tab-single').classList.toggle('active',mode==='single');
+  $('tab-all').classList.toggle('active',mode==='all');
+  $('single-controls').style.display=mode==='single'?'flex':'none';
+  $('all-controls').style.display=mode==='all'?'flex':'none';
+  $('view-all-bar').classList.toggle('visible',mode==='all');
+  $('btn-add').style.display=mode==='single'?'':'none';
+  $('btn-save').style.display=mode==='single'?'':'none';
+  $('btn-clear').style.display=mode==='single'?'':'none';
+  // header stays accent color in all-mode
+  $('cal-header').style.background=mode==='single'?(curPerson()?.color||'var(--accent)'):'var(--accent)';
+  document.querySelectorAll('.th-day:not(.th-corner)').forEach(th=>th.style.background=mode==='single'?(curPerson()?.color||'var(--accent)'):'var(--accent)');
+  if(mode==='all'){
+    renderPersonChips();
+    renderAllEvents();
+  } else {
+    renderEvents();
+  }
+}
+
+function switchView(pid,sem){
+  currentPid=pid; currentSem=sem;
+  const p=curPerson();
+  if(p && viewMode==='single'){
+    $('cal-header').style.background=p.color;
+    document.querySelectorAll('.th-day:not(.th-corner)').forEach(th=>th.style.background=p.color);
+  }
+  events=loadEvents(pid,sem);
+  renderEvents();
+  updatePersonSelect();
+  $('semester-select').value=sem;
+}
+
+function updatePersonSelect(){
+  const sel=$('person-select');sel.innerHTML='';
+  persons.forEach(p=>{
+    const o=document.createElement('option');
+    o.value=p.id;o.textContent=p.name;
+    if(p.id===currentPid)o.selected=true;
+    sel.appendChild(o);
+  });
+}
+
+// Person chips for view-all
+function renderPersonChips(){
+  const container=$('person-chips');container.innerHTML='';
+  // init visiblePersons if empty
+  if(visiblePersons.size===0) persons.forEach(p=>visiblePersons.add(p.id));
+  persons.forEach(p=>{
+    const chip=document.createElement('div');
+    chip.className='person-chip '+(visiblePersons.has(p.id)?'checked':'unchecked');
+    chip.style.cssText=`background:${p.color}22;border-color:${visiblePersons.has(p.id)?p.color:'transparent'};color:${p.color};`;
+    chip.innerHTML=`<div class="chip-dot" style="background:${p.color}"></div>${p.name}`;
+    chip.addEventListener('click',()=>{
+      if(visiblePersons.has(p.id)) visiblePersons.delete(p.id);
+      else visiblePersons.add(p.id);
+      renderPersonChips();
+      renderAllEvents();
+    });
+    container.appendChild(chip);
+  });
+}
+
+// Grid
+function buildGrid(){
+  const tb=$('cal-body');tb.innerHTML='';
+  for(let s=0;s<SLOTS;s++){
+    const tr=document.createElement('tr'),isH=s%2===0;
+    const td0=document.createElement('td');
+    td0.className='time-cell'+(isH?' hour':' half');
+    td0.textContent=isH?fmt12(slotToTime(s)):':30';
+    tr.appendChild(td0);
+    for(let d=0;d<7;d++){
+      const td=document.createElement('td');
+      td.className='day-cell'+(isH?' hour-border':' half-border');
+      td.dataset.day=d;td.dataset.slot=s;
+      td.addEventListener('click',onCellClick);
+      td.addEventListener('contextmenu',e=>{e.preventDefault();showCtx(e,{evId:null,day:d,slot:s});});
+      td.addEventListener('dragover',e=>e.preventDefault());
+      td.addEventListener('drop',onDrop);
+      tr.appendChild(td);
+    }
+    tb.appendChild(tr);
+  }
+}
+
+// Single mode render
+function renderEvents(){
+  document.querySelectorAll('.event-block,.overlap-block').forEach(e=>e.remove());
+  if(viewMode!=='single')return;
+  events.forEach(ev=>{
+    const s0=timeToSlot(ev.start),s1=timeToSlot(ev.end),cnt=Math.max(1,s1-s0);
+    const cell=getCell(ev.day,s0);if(!cell)return;
+    const b=document.createElement('div');
+    b.className='event-block editable';b.dataset.id=ev.id;b.draggable=true;
+    const c=COLORS[ev.color]||COLORS[0];
+    b.style.cssText=`background:${c.bg};color:${c.text};top:1px;height:${cnt*ROW_H-3}px`;
+    b.innerHTML=`<div class="ev-title">${ev.name}</div>${cnt>1?`<div class="ev-time">${fmt12(ev.start)} – ${fmt12(ev.end)}</div>`:''}<button class="ev-del">✕</button><div class="ev-resize"></div>`;
+    b.querySelector('.ev-del').addEventListener('click',e=>{e.stopPropagation();delEvent(ev.id);});
+    b.querySelector('.ev-resize').addEventListener('mousedown',e=>startResize(e,ev.id));
+    b.addEventListener('click',e=>{e.stopPropagation();openEdit(ev.id);});
+    b.addEventListener('contextmenu',e=>{e.preventDefault();e.stopPropagation();showCtx(e,{evId:ev.id,day:ev.day,slot:s0});});
+    b.addEventListener('dragstart',e=>{e.dataTransfer.setData('text/plain',ev.id);setTimeout(()=>b.classList.add('dragging'),0);});
+    b.addEventListener('dragend',()=>b.classList.remove('dragging'));
+    cell.appendChild(b);
+  });
+}
+
+// View-all mode render
+function renderAllEvents(){
+  document.querySelectorAll('.event-block,.overlap-block').forEach(e=>e.remove());
+  if(viewMode!=='all')return;
+
+  const sem=allSem;
+  // Gather all visible persons' events
+  const allEvs=[]; // {pid, ev}
+  persons.filter(p=>visiblePersons.has(p.id)).forEach(p=>{
+    loadEvents(p.id,sem).forEach(ev=>allEvs.push({pid:p.id,person:p,ev}));
+  });
+
+  // Group by day+slot for overlap detection
+  // Build slot occupancy: day -> slot -> [pid list]
+  const occ={}; // `${day}-${slot}` -> Set of pids
+  allEvs.forEach(({pid,ev})=>{
+    const s0=timeToSlot(ev.start),s1=timeToSlot(ev.end);
+    for(let s=s0;s<s1;s++){
+      const k=`${ev.day}-${s}`;
+      if(!occ[k])occ[k]=new Set();
+      occ[k].add(pid);
+    }
+  });
+
+  // Render each person's events with slight horizontal offset
+  const visArr=persons.filter(p=>visiblePersons.has(p.id));
+  const n=visArr.length;
+
+  allEvs.forEach(({pid,person,ev})=>{
+    const s0=timeToSlot(ev.start),s1=timeToSlot(ev.end),cnt=Math.max(1,s1-s0);
+    const cell=getCell(ev.day,s0);if(!cell)return;
+    const idx=visArr.findIndex(p=>p.id===pid);
+    const slotW=100/n;
+    const left=idx*slotW;
+
+    const b=document.createElement('div');
+    b.className='event-block readonly';
+    b.style.cssText=`background:${person.color}22;color:${person.color};border:1.5px solid ${person.color};top:1px;height:${cnt*ROW_H-3}px;left:calc(${left}% + 1px);width:calc(${slotW}% - 2px);border-radius:4px;`;
+    b.innerHTML=`<div class="ev-title" style="font-size:9px">${ev.name}</div>${cnt>1?`<div class="ev-owner">${person.name}</div>`:''}`;
+    cell.appendChild(b);
+  });
+
+  // Render overlap indicators
+  const days=[0,1,2,3,4,5,6];
+  days.forEach(d=>{
+    for(let s=0;s<SLOTS;s++){
+      const k=`${d}-${s}`;
+      if(occ[k]&&occ[k].size>=2){
+        const cell=getCell(d,s);if(!cell)return;
+        const ov=document.createElement('div');
+        ov.className='overlap-block';
+        ov.style.cssText=`top:0;height:${ROW_H}px;`;
+        ov.title=`Overlap: ${[...occ[k]].map(pid=>persons.find(p=>p.id===pid)?.name).join(' & ')}`;
+        cell.appendChild(ov);
+      }
+    }
+  });
+}
+
+function onCellClick(e){
+  if(viewMode==='all')return;
+  if(e.target.closest('.event-block'))return;
+  const td=e.currentTarget;
+  pendingCell={day:+td.dataset.day,slot:+td.dataset.slot};
+  openAdd();
+}
+function onDrop(e){
+  if(viewMode==='all')return;
+  e.preventDefault();
+  const id=+e.dataTransfer.getData('text/plain'),ev=events.find(v=>v.id===id);if(!ev)return;
+  const dur=timeToSlot(ev.end)-timeToSlot(ev.start),ns=+e.currentTarget.dataset.slot;
+  ev.day=+e.currentTarget.dataset.day;ev.start=slotToTime(ns);ev.end=slotToTime(Math.min(ns+dur,SLOTS));
+  renderEvents();
+}
+function delEvent(id){events=events.filter(e=>e.id!==id);closeEvModal();renderEvents();}
+function startResize(e,id){
+  e.preventDefault();e.stopPropagation();
+  const ev=events.find(v=>v.id===id);if(!ev)return;
+  resizeState={id,startY:e.clientY,origEnd:ev.end};
+  document.addEventListener('mousemove',onResizeMove);
+  document.addEventListener('mouseup',onResizeEnd);
+}
+function onResizeMove(e){
+  if(!resizeState)return;
+  const ev=events.find(v=>v.id===resizeState.id);if(!ev)return;
+  const delta=Math.round((e.clientY-resizeState.startY)/ROW_H);
+  ev.end=slotToTime(Math.max(timeToSlot(ev.start)+1,Math.min(SLOTS,timeToSlot(resizeState.origEnd)+delta)));
+  renderEvents();
+}
+function onResizeEnd(){resizeState=null;document.removeEventListener('mousemove',onResizeMove);document.removeEventListener('mouseup',onResizeEnd);}
+
+// Event modal
+function openAdd(){
+  editId=null;$('modal-title').textContent='新增活動';$('ev-name').value='';
+  $('ev-start').value=slotToTime(pendingCell.slot);
+  $('ev-end').value=slotToTime(Math.min(pendingCell.slot+2,SLOTS));
+  $('modal-delete').style.display='none';
+  selectedColor=Math.floor(Math.random()*COLORS.length);updateSwatches();
+  $('event-overlay').classList.add('open');
+  setTimeout(()=>$('ev-name').focus(),60);
+}
+function openEdit(id){
+  const ev=events.find(e=>e.id===id);if(!ev)return;
+  editId=id;$('modal-title').textContent='編輯活動';
+  $('ev-name').value=ev.name;$('ev-start').value=ev.start;$('ev-end').value=ev.end;
+  $('modal-delete').style.display='block';
+  selectedColor=ev.color;updateSwatches();
+  $('event-overlay').classList.add('open');
+  setTimeout(()=>$('ev-name').focus(),60);
+}
+function updateSwatches(){
+  const row=$('color-row');row.innerHTML='';
+  COLORS.forEach((c,i)=>{
+    const sw=document.createElement('div');
+    sw.className='color-swatch'+(i===selectedColor?' selected':'');
+    sw.style.cssText=`background:${c.bg};border-color:${i===selectedColor?c.text:'transparent'}`;
+    sw.addEventListener('click',()=>{selectedColor=i;updateSwatches();});
+    row.appendChild(sw);
+  });
+}
+function saveEvModal(){
+  const name=$('ev-name').value.trim();if(!name){$('ev-name').focus();return;}
+  const start=$('ev-start').value,end=$('ev-end').value;
+  if(!start||!end||start>=end){alert('結束時間需晚於開始時間');return;}
+  if(editId!==null){const ev=events.find(e=>e.id===editId);if(ev)Object.assign(ev,{name,start,end,color:selectedColor});}
+  else events.push({id:Date.now(),day:pendingCell.day,name,start,end,color:selectedColor});
+  closeEvModal();renderEvents();
+}
+function closeEvModal(){$('event-overlay').classList.remove('open');editId=null;pendingCell=null;}
+
+// Manage modal
+function renderManage(){
+  const list=$('person-list');list.innerHTML='';
+  persons.forEach(p=>{
+    const row=document.createElement('div');row.className='person-row';
+    row.innerHTML=`<div class="person-dot" style="background:${p.color}"></div><div class="person-name-label">${p.name}</div>${p.id===currentPid?'<span class="person-cur-badge">目前</span>':''}<button class="person-del-btn" data-id="${p.id}">刪除</button>`;
+    row.querySelector('.person-del-btn').addEventListener('click',()=>deletePerson(p.id));
+    list.appendChild(row);
+  });
+}
+function deletePerson(id){
+  if(persons.length<=1){alert('至少需要一位成員');return;}
+  if(!confirm(`確定刪除「${persons.find(p=>p.id===id)?.name}」？`))return;
+  SEMESTERS.forEach(s=>localStorage.removeItem(evKey(id,s)));
+  persons=persons.filter(p=>p.id!==id);
+  visiblePersons.delete(id);
+  savePersons();
+  if(currentPid===id)switchView(persons[0].id,currentSem);
+  renderManage();updatePersonSelect();
+  if(viewMode==='all'){renderPersonChips();renderAllEvents();}
+}
+
+// Context menu
+function showCtx(e,target){
+  if(viewMode==='all')return;
+  ctxTarget=target;
+  const menu=$('ctx-menu'),hasEv=!!target.evId,hasClip=!!clipboard;
+  $('ctx-copy').classList.toggle('disabled',!hasEv);
+  $('ctx-paste').classList.toggle('disabled',!hasClip);
+  $('ctx-paste-day').classList.toggle('disabled',!(hasClip&&clipboard.type==='day'));
+  $('ctx-edit').classList.toggle('disabled',!hasEv);
+  $('ctx-delete').classList.toggle('disabled',!hasEv);
+  menu.style.left=e.clientX+'px';menu.style.top=e.clientY+'px';
+  menu.classList.add('open');
+  requestAnimationFrame(()=>{
+    const r=menu.getBoundingClientRect();
+    if(r.right>window.innerWidth)menu.style.left=(e.clientX-r.width)+'px';
+    if(r.bottom>window.innerHeight)menu.style.top=(e.clientY-r.height)+'px';
+  });
+}
+function hideCtx(){$('ctx-menu').classList.remove('open');}
+document.addEventListener('click',hideCtx);
+document.addEventListener('keydown',e=>{if(e.key==='Escape')hideCtx();});
+
+$('ctx-copy').addEventListener('click',()=>{
+  const ev=events.find(v=>v.id===ctxTarget?.evId);if(!ev)return;
+  clipboard={type:'event',data:{...ev}};showToast('📋 已複製：'+ev.name);
+});
+$('ctx-copy-day').addEventListener('click',()=>{
+  if(!ctxTarget)return;
+  const dayEvs=events.filter(v=>v.day===ctxTarget.day).map(v=>({...v}));
+  clipboard={type:'day',data:dayEvs};
+  const D=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
+  showToast(`📅 已複製 ${D[ctxTarget.day]} 的 ${dayEvs.length} 個活動`);
+});
+$('ctx-paste').addEventListener('click',()=>{
+  if(!clipboard||!ctxTarget)return;
+  if(clipboard.type==='event'){
+    events.push({...clipboard.data,id:Date.now(),day:ctxTarget.day});
+    showToast('📌 已貼上：'+clipboard.data.name);
+  }else{
+    clipboard.data.forEach((src,i)=>events.push({...src,id:Date.now()+i,day:ctxTarget.day}));
+    showToast(`📌 已貼上 ${clipboard.data.length} 個活動`);
+  }
+  renderEvents();
+});
+$('ctx-paste-day').addEventListener('click',()=>{
+  if(!clipboard||clipboard.type!=='day'||!ctxTarget)return;
+  const D=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
+  clipboard.data.forEach((src,i)=>events.push({...src,id:Date.now()+i,day:ctxTarget.day}));
+  renderEvents();showToast(`🗓 整天已貼上到 ${D[ctxTarget.day]}`);
+});
+$('ctx-edit').addEventListener('click',()=>{if(ctxTarget?.evId)openEdit(ctxTarget.evId);});
+$('ctx-delete').addEventListener('click',()=>{if(ctxTarget?.evId)delEvent(ctxTarget.evId);});
+
+function showToast(msg){
+  const t=$('saved-toast');t.textContent=msg||'✓ 已儲存';
+  t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2200);
+}
+
+// Bindings
+$('tab-single').addEventListener('click',()=>setMode('single'));
+$('tab-all').addEventListener('click',()=>setMode('all'));
+$('person-select').addEventListener('change',e=>switchView(e.target.value,currentSem));
+$('semester-select').addEventListener('change',e=>switchView(currentPid,e.target.value));
+$('all-semester-select').addEventListener('change',e=>{allSem=e.target.value;renderAllEvents();});
+$('btn-manage').addEventListener('click',()=>{renderManage();$('manage-overlay').classList.add('open');});
+$('manage-close').addEventListener('click',()=>$('manage-overlay').classList.remove('open'));
+$('manage-overlay').addEventListener('click',e=>{if(e.target===$('manage-overlay'))$('manage-overlay').classList.remove('open');});
+$('btn-add').addEventListener('click',()=>{pendingCell={day:0,slot:timeToSlot('09:00')};openAdd();});
+$('btn-save').addEventListener('click',()=>{saveCurrentEvents();showToast('✓ 已儲存');});
+$('btn-clear').addEventListener('click',()=>{if(confirm('確定清除目前學期的所有活動？')){events=[];renderEvents();}});
+$('modal-cancel').addEventListener('click',closeEvModal);
+$('modal-save').addEventListener('click',saveEvModal);
+$('modal-delete').addEventListener('click',()=>delEvent(editId));
+$('event-overlay').addEventListener('click',e=>{if(e.target===$('event-overlay'))closeEvModal();});
+$('ev-name').addEventListener('keydown',e=>{if(e.key==='Enter')saveEvModal();});
+$('add-person-btn').addEventListener('click',()=>{
+  const inp=$('new-person-input'),name=inp.value.trim();if(!name)return;
+  const id='p'+Date.now(),color=PERSON_COLORS[persons.length%PERSON_COLORS.length];
+  persons.push({id,name,color});savePersons();
+  visiblePersons.add(id);
+  inp.value='';updatePersonSelect();renderManage();
+  if(viewMode==='all'){renderPersonChips();renderAllEvents();}
+});
+$('new-person-input').addEventListener('keydown',e=>{if(e.key==='Enter')$('add-person-btn').click();});
+
+// Init
+loadPersons();buildGrid();
+currentPid=persons[0].id;
+persons.forEach(p=>visiblePersons.add(p.id));
+switchView(currentPid,'fall');
+</script>
+</body>
+</html>
