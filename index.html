@@ -260,6 +260,17 @@ body.is-owner .owner-only{display:inline-block !important;}
   </div>
 </div>
 
+<!-- 頁面內的確認視窗（取代瀏覽器的 confirm/alert；LINE 等 App 內瀏覽器會擋掉原生視窗） -->
+<div class="modal-overlay" id="ask-overlay" style="z-index:350">
+  <div class="modal" style="width:320px">
+    <h3 id="ask-msg" style="font-weight:500;line-height:1.5;margin-bottom:4px"></h3>
+    <div class="modal-btns">
+      <button id="ask-no">取消</button>
+      <button class="primary" id="ask-yes">確定</button>
+    </div>
+  </div>
+</div>
+
 <!-- Event Modal -->
 <div class="modal-overlay" id="event-overlay">
   <div class="modal">
@@ -310,6 +321,25 @@ function fmt12(t){const[h,m]=t.split(':').map(Number);if(h===0&&m===0)return'12:
 function getCell(d,s){return document.querySelector(`td[data-day="${d}"][data-slot="${s}"]`);}
 function validEvent(ev){return ev&&Number.isInteger(+ev.day)&&+ev.day>=0&&+ev.day<7&&/^\d\d:\d\d$/.test(ev.start)&&/^\d\d:\d\d$/.test(ev.end);}
 function showToast(msg){const t=$('saved-toast');t.textContent=msg;t.classList.add('show');clearTimeout(showToast._t);showToast._t=setTimeout(()=>t.classList.remove('show'),2400);}
+// 頁面內確認視窗：resolve(true) 代表按了確定。cancel 為 null 時只有一個按鈕（取代 alert）。
+let askResolve=null;
+function ask(msg,{ok='確定',cancel='取消',danger=false}={}){
+  if(askResolve)askResolve(false);
+  $('ask-msg').textContent=msg;
+  $('ask-yes').textContent=ok;
+  $('ask-yes').className=danger?'danger':'primary';
+  $('ask-no').textContent=cancel||'';
+  $('ask-no').style.display=cancel?'':'none';
+  $('ask-overlay').classList.add('open');
+  setTimeout(()=>$('ask-yes').focus(),30);
+  return new Promise(res=>{askResolve=res;});
+}
+function closeAsk(v){$('ask-overlay').classList.remove('open');const r=askResolve;askResolve=null;if(r)r(v);}
+const notify=msg=>ask(msg,{ok:'知道了',cancel:null});
+$('ask-yes').addEventListener('click',()=>closeAsk(true));
+$('ask-no').addEventListener('click',()=>closeAsk(false));
+$('ask-overlay').addEventListener('click',e=>{if(e.target===$('ask-overlay'))closeAsk(false);});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&askResolve)closeAsk(false);});
 function gate(msg,showBtn){$('gate-msg').textContent=msg;$('btn-signin').style.display=showBtn?'':'none';$('gate').classList.add('open');}
 
 // ---------- 狀態 ----------
@@ -392,7 +422,9 @@ async function maybeImportLocal(newSid){
   let old=null;
   try{if(localStorage.getItem(IMPORTED_KEY))return;old=JSON.parse(localStorage.getItem(OLD_PERSONS_KEY)||'null');}catch(e){return;}
   if(!Array.isArray(old)||!old.length)return;
-  if(!confirm('這台電腦裡有舊版的行程資料，要匯入到你的雲端行程表嗎？'))return;
+  $('gate').classList.remove('open');
+  const yes=await ask('這台電腦裡有舊版的行程資料，要匯入到你的雲端行程表嗎？',{ok:'匯入',cancel:'不用'});
+  if(!yes)return;
   const ps=old.map(p=>({id:String(p.id),name:String(p.name).slice(0,30),color:safeColor(p.color)}));
   const batch=fb.writeBatch(fb.db);
   batch.update(fb.doc(fb.db,'schedules',newSid),{persons:ps});
@@ -657,7 +689,7 @@ function saveEvModal(){
   if(!editable())return;
   const name=$('ev-name').value.trim();if(!name){$('ev-name').focus();return;}
   const start=$('ev-start').value,end=$('ev-end').value;
-  if(!start||!end||start>=end){alert('結束時間需晚於開始時間');return;}
+  if(!start||!end||start>=end){notify('結束時間需晚於開始時間');return;}
   if(editId!==null){const ev=events.find(e=>e.id===editId);if(ev)Object.assign(ev,{name,start,end,color:selectedColor});}
   else events.push({id:Date.now(),day:pendingCell.day,name,start,end,color:selectedColor});
   closeEvModal();commit();
@@ -678,9 +710,10 @@ function renderManage(){
 }
 async function deletePerson(id){
   if(!editable())return;
-  if(persons.length<=1){alert('至少需要一位成員');return;}
+  if(persons.length<=1){notify('至少需要一位成員');return;}
   const p=persons.find(x=>x.id===id);
-  if(!confirm(`確定刪除「${p?.name}」和他所有季節的行程？`))return;
+  if(!await ask(`確定刪除「${p?.name}」和他所有季節的行程？`,{ok:'刪除',danger:true}))return;
+  if(!persons.some(x=>x.id===id))return;
   persons=persons.filter(x=>x.id!==id);visiblePersons.delete(id);
   SEMESTERS.forEach(s=>{const d=eventDocId(id,s);dirty.delete(d);delete cache[d];});
   if(currentPid===id)switchView(persons[0].id,currentSem);
@@ -711,7 +744,7 @@ function renderShare(){
     [['edit','可編輯'],['view','只能看']].forEach(([v,t])=>{const o=el('option',null,t);o.value=v;if(v===level)o.selected=true;sel.appendChild(o);});
     sel.addEventListener('change',()=>updateShares(addShare(schedule,email,sel.value)));
     const rm=el('button','person-del-btn','移除');
-    rm.addEventListener('click',()=>{if(confirm(`不再分享給 ${email}？`))updateShares(removeShare(schedule,email));});
+    rm.addEventListener('click',async()=>{if(await ask(`不再分享給 ${email}？`,{ok:'移除',danger:true}))updateShares(removeShare(schedule,email));});
     row.append(sel,rm);list.appendChild(row);
   });
 }
@@ -723,7 +756,7 @@ function onShareAdd(){
   if(role!=='owner')return;
   const inp=$('share-email');
   try{updateShares(addShare(schedule,inp.value,$('share-level').value));inp.value='';}
-  catch(e){alert(e.message==='self'?'這是你自己的帳號喔':'請輸入正確的 Email');}
+  catch(e){notify(e.message==='self'?'這是你自己的帳號喔':'請輸入正確的 Email');}
 }
 
 // ---------- 右鍵選單 ----------
@@ -792,7 +825,7 @@ $('share-overlay').addEventListener('click',e=>{if(e.target===$('share-overlay')
 $('share-add-btn').addEventListener('click',onShareAdd);
 $('share-email').addEventListener('keydown',e=>{if(e.key==='Enter')onShareAdd();});
 $('btn-add').addEventListener('click',()=>{if(!editable()||!currentPid)return;pendingCell={day:0,slot:timeToSlot('09:00')};openAdd();});
-$('btn-clear').addEventListener('click',()=>{if(editable()&&confirm('確定清除目前季節的所有活動？')){events=[];commit();}});
+$('btn-clear').addEventListener('click',async()=>{if(editable()&&await ask('確定清除目前季節的所有活動？',{ok:'清除',danger:true})&&editable()){events=[];commit();}});
 $('modal-cancel').addEventListener('click',closeEvModal);
 $('modal-save').addEventListener('click',saveEvModal);
 $('modal-delete').addEventListener('click',()=>delEvent(editId));
