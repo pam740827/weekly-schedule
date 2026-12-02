@@ -3,6 +3,7 @@
 <head>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<meta name="theme-color" content="#d9748a"/>
 <title>Weekly Schedule</title>
 <style>
 *{box-sizing:border-box;margin:0;padding:0;}
@@ -101,6 +102,19 @@ body.readonly .day-cell:hover{background:transparent;}
 .modal-btns button.danger:hover{background:rgba(226,75,74,0.08);}
 .person-row{display:flex;align-items:center;gap:8px;padding:7px 8px;border-radius:8px;border:0.5px solid var(--border);margin-bottom:6px;background:var(--bg2);}
 .person-dot{width:12px;height:12px;border-radius:50%;flex-shrink:0;}
+.person-block{margin-bottom:6px;}
+.person-block .person-row{margin-bottom:0;}
+.person-dot-btn{width:20px;height:20px;border-radius:50%;flex-shrink:0;border:2px solid rgba(255,255,255,0.6);cursor:pointer;padding:0;}
+.person-dot-btn:disabled{cursor:default;}
+.person-name-input{flex:1;min-width:0;font-size:13px;font-weight:500;padding:5px 7px;border-radius:6px;border:1px solid transparent;background:transparent;color:var(--text);outline:none;}
+.person-name-input:not(:disabled):hover{border-color:var(--border2);}
+.person-name-input:focus{border-color:var(--accent);background:var(--bg);}
+.mini-swatches{display:flex;flex-wrap:wrap;gap:7px;padding:8px 8px 4px;}
+.mini-swatch{width:24px;height:24px;border-radius:50%;border:2.5px solid transparent;cursor:pointer;padding:0;transition:transform 0.1s;}
+.mini-swatch:hover{transform:scale(1.15);}
+.mini-swatch.selected{border-color:var(--text);}
+.modal label.section-label{margin-top:16px;font-weight:600;}
+#theme-row .mini-swatches{padding-left:0;}
 .person-name-label{flex:1;font-size:13px;font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
 .person-cur-badge{font-size:10px;color:var(--text3);}
 .person-del-btn{font-size:11px;background:none;border:none;color:var(--text3);cursor:pointer;padding:2px 6px;border-radius:4px;transition:background 0.1s,color 0.1s;}
@@ -123,6 +137,39 @@ body.readonly .day-cell:hover{background:transparent;}
 .ctx-item.danger:hover{background:rgba(226,75,74,0.08);}
 .ctx-sep{height:0.5px;background:var(--border);margin:4px 0;}
 .ctx-icon{font-size:13px;width:16px;text-align:center;flex-shrink:0;}
+
+/* 星期：桌機顯示全名，手機顯示縮寫 */
+.th-day .ds{display:none;}
+
+/* 手機版：維持一週七天、左右滑動；時間欄固定在左邊；頂部列精簡、不黏在上方以騰出空間 */
+@media (max-width:700px){
+  :root{--time-w:46px;--col-w:84px;--row-h:30px;}
+  #cal-header{position:static;padding:8px 10px;gap:6px;}
+  #cal-title{font-size:15px;width:100%;}
+  #schedule-select{flex:1;min-width:0;max-width:100%;}
+  #mode-bar{order:3;}
+  #single-controls,#all-controls{order:4;flex-wrap:wrap;}
+  .hsel{min-width:0;font-size:13px;}
+  #header-right{margin-left:0;width:100%;order:5;gap:6px;}
+  .hbtn{padding:6px 10px;font-size:13px;}
+  #user-email{display:none;}
+  #save-status{min-width:0;text-align:left;margin-right:auto;}
+  #cal-table{min-width:calc(var(--time-w) + 7 * var(--col-w));}
+  .th-day{height:34px;font-size:12px;}
+  .th-day .dl{display:none;}
+  .th-day .ds{display:inline;}
+  .time-cell,.th-corner{position:sticky;left:0;z-index:7;}
+  .time-cell{padding-right:5px;font-size:9px;}
+  .time-cell.hour{font-size:10px;}
+  .event-block{font-size:10px;padding:2px 4px;}
+  .ev-del,.ev-resize{display:none;}
+  #view-all-bar{padding:8px 10px;}
+  #overlap-legend{margin-left:0;}
+  .modal{padding:18px 16px 16px;}
+  .modal input[type=text],.modal input[type=email],.modal input[type=time],.add-row input,.person-name-input{font-size:16px;}
+  #saved-toast{left:16px;right:16px;bottom:16px;text-align:center;}
+  #ctx-menu{display:none !important;}
+}
 
 #saved-toast{position:fixed;bottom:24px;right:24px;background:#1a1a1a;color:#fff;padding:8px 18px;border-radius:8px;font-size:12px;opacity:0;transform:translateY(8px);transition:opacity 0.3s,transform 0.3s;pointer-events:none;z-index:200;}
 #saved-toast.show{opacity:1;transform:translateY(0);}
@@ -207,10 +254,13 @@ body.is-owner .owner-only{display:inline-block !important;}
     <table id="cal-table">
       <thead><tr>
         <th class="th-corner"></th>
-        <th class="th-day">Monday</th><th class="th-day">Tuesday</th>
-        <th class="th-day">Wednesday</th><th class="th-day">Thursday</th>
-        <th class="th-day">Friday</th><th class="th-day">Saturday</th>
-        <th class="th-day">Sunday</th>
+        <th class="th-day"><span class="dl">Monday</span><span class="ds">Mon</span></th>
+        <th class="th-day"><span class="dl">Tuesday</span><span class="ds">Tue</span></th>
+        <th class="th-day"><span class="dl">Wednesday</span><span class="ds">Wed</span></th>
+        <th class="th-day"><span class="dl">Thursday</span><span class="ds">Thu</span></th>
+        <th class="th-day"><span class="dl">Friday</span><span class="ds">Fri</span></th>
+        <th class="th-day"><span class="dl">Saturday</span><span class="ds">Sat</span></th>
+        <th class="th-day"><span class="dl">Sunday</span><span class="ds">Sun</span></th>
       </tr></thead>
       <tbody id="cal-body"></tbody>
     </table>
@@ -233,11 +283,14 @@ body.is-owner .owner-only{display:inline-block !important;}
 <div class="modal-overlay" id="manage-overlay">
   <div class="modal" style="width:360px">
     <h3>👥 管理成員</h3>
+    <div class="modal-hint edit-only" style="margin:-6px 0 10px">點名字可以直接修改，點色點可以換顏色。</div>
     <div id="person-list"></div>
     <div class="add-row edit-only" id="add-person-row">
       <input type="text" id="new-person-input" placeholder="輸入新成員姓名" maxlength="30"/>
       <button id="add-person-btn">新增</button>
     </div>
+    <label class="section-label">家庭總覽的顏色</label>
+    <div id="theme-row"></div>
     <div class="modal-btns"><button id="manage-close">關閉</button></div>
   </div>
 </div>
@@ -309,7 +362,8 @@ const COLORS=[
   {bg:'#99f6e4',text:'#134e4a'},{bg:'#fecaca',text:'#7f1d1d'},
   {bg:'#e0f2fe',text:'#0c4a6e'},{bg:'#fef9c3',text:'#713f12'},
 ];
-const PERSON_COLORS=['#d9748a','#7a9fd4','#6bbf8e','#e8a055','#a87dd4','#d4a0c0','#5bbfbf','#c4a055'];
+const PERSON_COLORS=['#d9748a','#e06666','#e8a055','#c4a055','#6bbf8e','#4f9a6a','#5bbfbf','#7a9fd4','#4a74b8','#a87dd4','#d4a0c0','#8a8f98'];
+const DEFAULT_THEME='#d9748a';
 const DAY_SHORT=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
 
 const $=id=>document.getElementById(id);
@@ -470,7 +524,7 @@ function openSchedule(id){
     if(!persons.some(p=>p.id===currentPid))currentPid=persons[0]?.id||null;
     const entry=schedules.find(s=>s.id===id);if(entry){entry.name=schedule.name;entry.role=role;}
     applyRole();renderScheduleSelect();updatePersonSelect();
-    if($('manage-overlay').classList.contains('open'))renderManage();
+    if($('manage-overlay').classList.contains('open')&&!$('person-list').contains(document.activeElement))renderManage();
     if($('share-overlay').classList.contains('open'))renderShare();
     refreshFromCache();
   },onErr));
@@ -501,10 +555,14 @@ function applyRole(){
   document.body.classList.toggle('is-owner',role==='owner');
   if(!editable()&&$('event-overlay').classList.contains('open'))closeEvModal();
 }
+// 個人模式用目前小孩的顏色，家庭總覽用行程表的主題色；按鈕等強調色也跟著變
 function applyHeaderColor(){
-  const c=viewMode==='single'?(curPerson()?.color||'var(--accent)'):'var(--accent)';
+  const c=viewMode==='single'?(curPerson()?.color||themeColor()):themeColor();
+  document.documentElement.style.setProperty('--accent',c);
+  document.documentElement.style.setProperty('--accent-dark',c);
   $('cal-header').style.background=c;
   document.querySelectorAll('.th-day').forEach(th=>th.style.background=c);
+  const meta=document.querySelector('meta[name="theme-color"]');if(meta)meta.content=c;
 }
 
 // ---------- 模式與切換 ----------
@@ -697,16 +755,66 @@ function saveEvModal(){
 function closeEvModal(){$('event-overlay').classList.remove('open');editId=null;pendingCell=null;afterBusy();}
 
 // ---------- 成員 ----------
+let pickerFor=null; // 正在選顏色的成員 id
+function swatchRow(selected,onPick){
+  const row=el('div','mini-swatches');
+  PERSON_COLORS.forEach(c=>{
+    const b=el('button','mini-swatch'+(c===selected?' selected':''));
+    b.type='button';b.style.background=c;b.title=c;
+    b.addEventListener('click',()=>onPick(c));
+    row.appendChild(b);
+  });
+  return row;
+}
 function renderManage(){
+  const can=editable();
   const list=$('person-list');list.replaceChildren();
   persons.forEach(p=>{
+    const wrap=el('div','person-block');
     const row=el('div','person-row');
-    const dot=el('div','person-dot');dot.style.background=p.color;
-    row.append(dot,el('div','person-name-label',p.name));
+    const dot=el('button','person-dot-btn');dot.type='button';dot.style.background=p.color;
+    dot.title=can?'換顏色':'';dot.disabled=!can;
+    dot.addEventListener('click',()=>{pickerFor=pickerFor===p.id?null:p.id;renderManage();});
+    const name=el('input','person-name-input');name.type='text';name.maxLength=30;name.value=p.name;name.disabled=!can;
+    name.addEventListener('keydown',e=>{if(e.key==='Enter')name.blur();if(e.key==='Escape'){name.value=p.name;name.blur();}});
+    name.addEventListener('change',()=>renamePerson(p.id,name.value));
+    row.append(dot,name);
     if(p.id===currentPid)row.appendChild(el('span','person-cur-badge','目前'));
-    if(editable()){const b=el('button','person-del-btn','刪除');b.addEventListener('click',()=>deletePerson(p.id));row.appendChild(b);}
-    list.appendChild(row);
+    if(can){const b=el('button','person-del-btn','刪除');b.addEventListener('click',()=>deletePerson(p.id));row.appendChild(b);}
+    wrap.appendChild(row);
+    if(can&&pickerFor===p.id)wrap.appendChild(swatchRow(p.color,c=>{pickerFor=null;recolorPerson(p.id,c);}));
+    list.appendChild(wrap);
   });
+  const tr=$('theme-row');tr.replaceChildren();
+  const theme=themeColor();
+  if(can)tr.appendChild(swatchRow(theme,setThemeColor));
+  else{const d=el('div','person-dot');d.style.background=theme;tr.appendChild(d);}
+}
+function renamePerson(id,raw){
+  const name=String(raw||'').trim().slice(0,30);
+  const p=persons.find(x=>x.id===id);
+  if(!editable()||!p)return;
+  if(!name||name===p.name){renderManage();return;}
+  p.name=name;
+  updatePersonSelect();
+  if(viewMode==='all')renderPersonChips();
+  savePersonsRemote();showToast('✓ 已改名為「'+name+'」');
+}
+function recolorPerson(id,color){
+  const p=persons.find(x=>x.id===id);
+  if(!editable()||!p)return;
+  p.color=safeColor(color);
+  renderManage();applyHeaderColor();
+  if(viewMode==='all'){renderPersonChips();renderAllEvents();}
+  savePersonsRemote();
+}
+function themeColor(){return schedule?.themeColor&&/^#[0-9a-f]{6}$/i.test(schedule.themeColor)?schedule.themeColor:DEFAULT_THEME;}
+async function setThemeColor(c){
+  if(!editable())return;
+  schedule={...schedule,themeColor:safeColor(c)};
+  renderManage();applyHeaderColor();
+  try{await fb.updateDoc(fb.doc(fb.db,'schedules',sid),{themeColor:safeColor(c),updatedAt:fb.serverTimestamp()});}
+  catch(e){console.error(e);showToast('顏色儲存失敗');}
 }
 async function deletePerson(id){
   if(!editable())return;
@@ -836,6 +944,20 @@ $('new-person-input').addEventListener('keydown',e=>{if(e.key==='Enter')addPerso
 window.addEventListener('online',()=>{if(!dirty.size)setStatus('✓ 已儲存');else queueSave();});
 window.addEventListener('offline',()=>setStatus('離線（連線後同步）'));
 
+// 開啟時捲到早上 7 點；手機上再橫向捲到今天那一欄
+function scrollToMorning(){
+  requestAnimationFrame(()=>{
+    const row=getCell(0,timeToSlot('07:00'));if(!row)return;
+    const hdr=getComputedStyle($('cal-header')).position==='sticky'?$('cal-header').offsetHeight:0;
+    window.scrollTo(0,row.getBoundingClientRect().top+window.scrollY-hdr-46);
+    if(window.matchMedia('(max-width:700px)').matches){
+      const today=(new Date().getDay()+6)%7; // 星期一=0
+      const cell=getCell(today,0),wrap=$('cal-wrap');
+      if(cell)wrap.scrollLeft=Math.max(0,cell.offsetLeft-$('cal-body').querySelector('.time-cell').offsetWidth);
+    }
+  });
+}
+
 // ---------- 啟動 ----------
 buildGrid();
 async function start(){
@@ -867,6 +989,7 @@ async function start(){
       const pick=schedules.find(s=>s.id===last)||schedules.find(s=>s.role==='owner')||schedules[0];
       $('gate').classList.remove('open');
       openSchedule(pick.id);
+      scrollToMorning();
     }catch(e){console.error(e);gate('載入失敗：'+(e.code||e.message),true);}
   });
 }
