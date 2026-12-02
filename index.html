@@ -154,6 +154,12 @@ body.readonly .day-cell:hover{background:transparent;}
   .hbtn{padding:6px 10px;font-size:13px;}
   #user-email{display:none;}
   #save-status{min-width:0;text-align:left;margin-right:auto;}
+  /* 整頁固定一個螢幕高，表格自己捲動，星期列與時間欄才能同時固定 */
+  #app{height:100vh;height:100dvh;display:flex;flex-direction:column;padding-bottom:0;}
+  #cal-header,#view-all-bar{flex-shrink:0;}
+  #cal-wrap{flex:1;min-height:0;overflow:auto;-webkit-overflow-scrolling:touch;}
+  #cal-table thead th{position:sticky;top:0;z-index:8;}
+  #cal-table thead th.th-corner{left:0;z-index:9;}
   #cal-table{min-width:calc(var(--time-w) + 7 * var(--col-w));}
   .th-day{height:34px;font-size:12px;}
   .th-day .dl{display:none;}
@@ -948,12 +954,17 @@ window.addEventListener('offline',()=>setStatus('離線（連線後同步）'));
 function scrollToMorning(){
   requestAnimationFrame(()=>{
     const row=getCell(0,timeToSlot('07:00'));if(!row)return;
-    const hdr=getComputedStyle($('cal-header')).position==='sticky'?$('cal-header').offsetHeight:0;
-    window.scrollTo(0,row.getBoundingClientRect().top+window.scrollY-hdr-46);
+    const wrap=$('cal-wrap');
     if(window.matchMedia('(max-width:700px)').matches){
+      // 手機：表格自己捲動
+      wrap.scrollTop=0;
+      wrap.scrollTop=row.getBoundingClientRect().top-wrap.getBoundingClientRect().top-$('cal-table').tHead.offsetHeight;
       const today=(new Date().getDay()+6)%7; // 星期一=0
-      const cell=getCell(today,0),wrap=$('cal-wrap');
+      const cell=getCell(today,0);
       if(cell)wrap.scrollLeft=Math.max(0,cell.offsetLeft-$('cal-body').querySelector('.time-cell').offsetWidth);
+    }else{
+      const hdr=$('cal-header').offsetHeight;
+      window.scrollTo(0,row.getBoundingClientRect().top+window.scrollY-hdr-46);
     }
   });
 }
