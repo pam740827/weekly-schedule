@@ -38,6 +38,7 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;font-siz
 #view-all-bar{display:none;padding:8px 16px;background:var(--bg2);border-bottom:1px solid var(--border2);flex-wrap:wrap;gap:8px;align-items:center;}
 #view-all-bar.visible{display:flex;}
 #view-all-bar .bar-label{font-size:11px;font-weight:600;color:var(--text2);margin-right:4px;}
+#person-chips{display:flex;gap:6px;flex-wrap:wrap;}
 .person-chip{display:inline-flex;align-items:center;gap:5px;padding:4px 10px;border-radius:20px;font-size:11px;font-weight:500;cursor:pointer;border:2px solid transparent;transition:all 0.15s;user-select:none;}
 .person-chip .chip-dot{width:9px;height:9px;border-radius:50%;flex-shrink:0;}
 .person-chip.checked{opacity:1;}
@@ -49,12 +50,14 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;font-siz
 #cal-wrap{overflow-x:auto;}
 #cal-table{border-collapse:collapse;min-width:960px;width:100%;}
 .th-corner{background:var(--bg2);border:0.5px solid var(--border);width:var(--time-w);}
-.th-day{color:#fff;font-weight:500;font-size:13px;text-align:center;height:46px;border:0.5px solid rgba(255,255,255,0.25);min-width:var(--col-w);transition:background 0.3s;}
+.th-day{color:#fff;font-weight:500;font-size:13px;text-align:center;height:46px;border:0.5px solid rgba(255,255,255,0.25);min-width:var(--col-w);transition:background 0.3s;background:var(--accent);}
 .time-cell{width:var(--time-w);font-size:10px;color:var(--text3);text-align:right;padding-right:8px;vertical-align:top;padding-top:3px;border-right:2px solid var(--border2);border-bottom:0.5px solid var(--border);white-space:nowrap;background:var(--bg2);user-select:none;}
 .time-cell.hour{color:var(--text2);font-size:11px;border-bottom:1px solid var(--border2);}
 .time-cell.half{color:var(--text3);font-size:9px;}
 .day-cell{border:0.5px solid var(--border);position:relative;cursor:pointer;transition:background 0.1s;min-width:var(--col-w);height:var(--row-h);}
 .day-cell:hover{background:var(--bg2);}
+body.readonly .day-cell{cursor:default;}
+body.readonly .day-cell:hover{background:transparent;}
 .day-cell.hour-border{border-bottom:1px solid var(--border2);}
 .day-cell.half-border{border-bottom:0.5px dashed var(--border);}
 
@@ -63,7 +66,7 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;font-siz
 .event-block.editable{cursor:grab;left:2px;right:2px;}
 .event-block.editable:hover{opacity:0.88;}
 .event-block.editable.dragging{opacity:0.4;cursor:grabbing;}
-/* In view-all mode: side-by-side within cell */
+.event-block.locked{left:2px;right:2px;cursor:default;}
 .event-block.readonly{cursor:default;pointer-events:none;}
 .ev-title{font-weight:600;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;}
 .ev-time{font-size:9px;opacity:0.75;}
@@ -81,7 +84,7 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;font-siz
 .modal{background:var(--bg);border-radius:14px;border:0.5px solid var(--border2);padding:22px 24px 20px;width:340px;max-width:92vw;box-shadow:0 8px 32px rgba(0,0,0,0.2);}
 .modal h3{font-size:15px;font-weight:600;margin-bottom:14px;}
 .modal label{font-size:11px;color:var(--text2);display:block;margin-bottom:3px;margin-top:10px;}
-.modal input[type=text],.modal input[type=time]{width:100%;font-size:13px;padding:7px 9px;border-radius:7px;border:1px solid var(--border2);background:var(--bg2);color:var(--text);outline:none;transition:border-color 0.2s;}
+.modal input[type=text],.modal input[type=email],.modal input[type=time]{width:100%;font-size:13px;padding:7px 9px;border-radius:7px;border:1px solid var(--border2);background:var(--bg2);color:var(--text);outline:none;transition:border-color 0.2s;}
 .modal input:focus{border-color:var(--accent);}
 .time-row{display:flex;gap:8px;}
 .time-row>div{flex:1;}
@@ -98,14 +101,17 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;font-siz
 .modal-btns button.danger:hover{background:rgba(226,75,74,0.08);}
 .person-row{display:flex;align-items:center;gap:8px;padding:7px 8px;border-radius:8px;border:0.5px solid var(--border);margin-bottom:6px;background:var(--bg2);}
 .person-dot{width:12px;height:12px;border-radius:50%;flex-shrink:0;}
-.person-name-label{flex:1;font-size:13px;font-weight:500;}
+.person-name-label{flex:1;font-size:13px;font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
 .person-cur-badge{font-size:10px;color:var(--text3);}
 .person-del-btn{font-size:11px;background:none;border:none;color:var(--text3);cursor:pointer;padding:2px 6px;border-radius:4px;transition:background 0.1s,color 0.1s;}
 .person-del-btn:hover{background:rgba(226,75,74,0.1);color:#e24b4a;}
-#add-person-row{display:flex;gap:8px;margin-top:10px;}
-#new-person-input{flex:1;font-size:13px;padding:7px 9px;border-radius:7px;border:1px solid var(--border2);background:var(--bg2);color:var(--text);outline:none;}
-#new-person-input:focus{border-color:var(--accent);}
-#add-person-btn{padding:7px 14px;border-radius:7px;font-size:12px;cursor:pointer;border:none;background:var(--accent);color:#fff;white-space:nowrap;}
+.add-row{display:flex;gap:8px;margin-top:10px;}
+.add-row input{flex:1;min-width:0;font-size:13px;padding:7px 9px;border-radius:7px;border:1px solid var(--border2);background:var(--bg2);color:var(--text);outline:none;}
+.add-row input:focus{border-color:var(--accent);}
+.add-row button{padding:7px 14px;border-radius:7px;font-size:12px;cursor:pointer;border:none;background:var(--accent);color:#fff;white-space:nowrap;}
+.small-sel{font-size:12px;padding:5px 6px;border-radius:6px;border:1px solid var(--border2);background:var(--bg2);color:var(--text);}
+.modal-hint{font-size:11px;color:var(--text3);margin-top:8px;line-height:1.5;}
+.empty-note{font-size:12px;color:var(--text3);padding:8px 0;}
 
 /* Context menu */
 #ctx-menu{display:none;position:fixed;z-index:300;background:var(--bg);border:0.5px solid var(--border2);border-radius:10px;box-shadow:0 4px 20px rgba(0,0,0,0.18);padding:5px 0;min-width:180px;}
@@ -120,20 +126,46 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;font-siz
 
 #saved-toast{position:fixed;bottom:24px;right:24px;background:#1a1a1a;color:#fff;padding:8px 18px;border-radius:8px;font-size:12px;opacity:0;transform:translateY(8px);transition:opacity 0.3s,transform 0.3s;pointer-events:none;z-index:200;}
 #saved-toast.show{opacity:1;transform:translateY(0);}
+
+/* 雲端版新增 */
+#save-status{font-size:11px;color:rgba(255,255,255,0.9);white-space:nowrap;min-width:52px;text-align:right;}
+#ro-badge{display:none;font-size:11px;font-weight:600;color:var(--accent);background:#fff;border-radius:10px;padding:2px 8px;}
+body.readonly #ro-badge{display:inline-block;}
+body.readonly .edit-only{display:none !important;}
+.owner-only{display:none !important;}
+body.is-owner .owner-only{display:inline-block !important;}
+#user-email{font-size:11px;color:rgba(255,255,255,0.85);max-width:160px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+#gate{display:none;position:fixed;inset:0;background:var(--bg);z-index:400;align-items:center;justify-content:center;padding:16px;}
+#gate.open{display:flex;}
+.gate-card{max-width:380px;width:100%;text-align:center;}
+.gate-card h1{font-size:22px;color:var(--accent);margin-bottom:10px;}
+.gate-card p{font-size:13px;color:var(--text2);line-height:1.6;margin-bottom:18px;}
+.gate-btn{display:inline-flex;align-items:center;gap:8px;padding:10px 20px;border-radius:8px;border:1px solid var(--border2);background:var(--bg);color:var(--text);font-size:14px;cursor:pointer;}
+.gate-btn:hover{background:var(--bg2);}
+.gate-err{color:#e24b4a;font-size:12px;margin-top:12px;min-height:16px;}
 </style>
 </head>
 <body>
+<div id="gate">
+  <div class="gate-card">
+    <h1>Weekly Schedule</h1>
+    <p id="gate-msg">用 Google 帳號登入，就能把小孩的行程存在雲端，<br>並分享給家人朋友一起看、一起改。</p>
+    <button class="gate-btn" id="btn-signin">使用 Google 登入</button>
+    <div class="gate-err" id="gate-err"></div>
+  </div>
+</div>
+
 <div id="app">
   <div id="cal-header">
     <div id="cal-title">Weekly Schedule</div>
+    <select class="hsel" id="schedule-select" title="切換行程表"></select>
+    <span id="ro-badge">唯讀</span>
 
-    <!-- Mode tabs -->
     <div id="mode-bar">
       <button class="mode-tab active" id="tab-single">個人模式</button>
       <button class="mode-tab" id="tab-all">家庭總覽</button>
     </div>
 
-    <!-- Single mode controls -->
     <div id="single-controls" style="display:flex;align-items:center;gap:8px;">
       <select class="hsel" id="person-select"></select>
       <select class="hsel" id="semester-select">
@@ -144,7 +176,6 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;font-siz
       </select>
     </div>
 
-    <!-- View-all semester selector -->
     <div id="all-controls" style="display:none;align-items:center;gap:8px;">
       <select class="hsel" id="all-semester-select">
         <option value="fall">🍂 Fall</option>
@@ -155,14 +186,16 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;font-siz
     </div>
 
     <div id="header-right">
+      <span id="save-status"></span>
       <button class="hbtn" id="btn-manage">👥 成員</button>
-      <button class="hbtn" id="btn-add" style="display:inline-block">＋ 新增</button>
-      <button class="hbtn" id="btn-save" style="display:inline-block">💾 儲存</button>
-      <button class="hbtn" id="btn-clear" style="display:inline-block">清除</button>
+      <button class="hbtn owner-only" id="btn-share">🔗 分享</button>
+      <button class="hbtn edit-only" id="btn-add">＋ 新增</button>
+      <button class="hbtn edit-only" id="btn-clear">清除</button>
+      <span id="user-email"></span>
+      <button class="hbtn" id="btn-signout">登出</button>
     </div>
   </div>
 
-  <!-- View-all: person chips -->
   <div id="view-all-bar">
     <span class="bar-label">顯示：</span>
     <div id="person-chips"></div>
@@ -173,7 +206,7 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;font-siz
   <div id="cal-wrap">
     <table id="cal-table">
       <thead><tr>
-        <th class="th-corner th-day"></th>
+        <th class="th-corner"></th>
         <th class="th-day">Monday</th><th class="th-day">Tuesday</th>
         <th class="th-day">Wednesday</th><th class="th-day">Thursday</th>
         <th class="th-day">Friday</th><th class="th-day">Saturday</th>
@@ -201,11 +234,29 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;font-siz
   <div class="modal" style="width:360px">
     <h3>👥 管理成員</h3>
     <div id="person-list"></div>
-    <div id="add-person-row">
+    <div class="add-row edit-only" id="add-person-row">
       <input type="text" id="new-person-input" placeholder="輸入新成員姓名" maxlength="30"/>
       <button id="add-person-btn">新增</button>
     </div>
     <div class="modal-btns"><button id="manage-close">關閉</button></div>
+  </div>
+</div>
+
+<!-- Share -->
+<div class="modal-overlay" id="share-overlay">
+  <div class="modal" style="width:400px">
+    <h3>🔗 分享這份行程表</h3>
+    <div id="share-list"></div>
+    <div class="add-row">
+      <input type="email" id="share-email" placeholder="對方的 Gmail" maxlength="120"/>
+      <select class="small-sel" id="share-level">
+        <option value="edit">可編輯</option>
+        <option value="view">只能看</option>
+      </select>
+      <button id="share-add-btn">分享</button>
+    </div>
+    <div class="modal-hint">對方用這個 Gmail 登入後，就能在左上角的選單切換到這份行程表。沒有分享的人看不到。</div>
+    <div class="modal-btns"><button id="share-close">關閉</button></div>
   </div>
 </div>
 
@@ -214,7 +265,7 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;font-siz
   <div class="modal">
     <h3 id="modal-title">新增活動</h3>
     <label>活動名稱</label>
-    <input type="text" id="ev-name" placeholder="e.g. English Class"/>
+    <input type="text" id="ev-name" placeholder="e.g. English Class" maxlength="60"/>
     <label>時間</label>
     <div class="time-row">
       <div><label style="margin-top:0">開始</label><input type="time" id="ev-start" step="1800"/></div>
@@ -230,10 +281,15 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;font-siz
   </div>
 </div>
 
-<script>
+<script src="core.js"></script>
+<script src="firebase-config.js"></script>
+<script type="module">
+const FB='https://www.gstatic.com/firebasejs/10.14.1/';
+const {normalizeEmail,roleFor,canEdit,eventDocId,addShare,removeShare,debounce}=window.Core;
+
 const START_H=0,END_H=24,SLOTS=(END_H-START_H)*2,ROW_H=28;
-const PERSONS_KEY='wk_persons_v4';
 const SEMESTERS=['fall','spring','summer','winter'];
+const OLD_PERSONS_KEY='wk_persons_v4',IMPORTED_KEY='wk_cloud_imported';
 const COLORS=[
   {bg:'#f9c5d1',text:'#7a2038'},{bg:'#fde68a',text:'#78350f'},
   {bg:'#a7f3d0',text:'#065f46'},{bg:'#bfdbfe',text:'#1e3a8a'},
@@ -243,32 +299,183 @@ const COLORS=[
   {bg:'#e0f2fe',text:'#0c4a6e'},{bg:'#fef9c3',text:'#713f12'},
 ];
 const PERSON_COLORS=['#d9748a','#7a9fd4','#6bbf8e','#e8a055','#a87dd4','#d4a0c0','#5bbfbf','#c4a055'];
-
-let persons=[],currentPid=null,currentSem='fall';
-let viewMode='single'; // 'single' | 'all'
-let visiblePersons=new Set(); // for view-all mode
-let allSem='fall';
-let events=[],editId=null,selectedColor=0,pendingCell=null,resizeState=null;
-let clipboard=null,ctxTarget=null;
+const DAY_SHORT=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
 
 const $=id=>document.getElementById(id);
+const el=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e;};
+function safeColor(c){return /^#[0-9a-f]{6}$/i.test(c||'')?c:PERSON_COLORS[0];}
 function slotToTime(s){const t=START_H*60+s*30;return`${String(Math.floor(t/60)).padStart(2,'0')}:${String(t%60).padStart(2,'0')}`;}
-function timeToSlot(t){const[h,m]=t.split(':').map(Number);return(h-START_H)*2+(m>=30?1:0);}
+function timeToSlot(t){const[h,m]=String(t).split(':').map(Number);return(h-START_H)*2+(m>=30?1:0);}
 function fmt12(t){const[h,m]=t.split(':').map(Number);if(h===0&&m===0)return'12:00 AM';if(h===12&&m===0)return'12:00 PM';return`${h%12||12}:${String(m).padStart(2,'0')} ${h>=12?'PM':'AM'}`;}
 function getCell(d,s){return document.querySelector(`td[data-day="${d}"][data-slot="${s}"]`);}
-function evKey(pid,sem){return`wk_ev_${pid}_${sem}`;}
-function curPerson(){return persons.find(p=>p.id===currentPid);}
+function validEvent(ev){return ev&&Number.isInteger(+ev.day)&&+ev.day>=0&&+ev.day<7&&/^\d\d:\d\d$/.test(ev.start)&&/^\d\d:\d\d$/.test(ev.end);}
+function showToast(msg){const t=$('saved-toast');t.textContent=msg;t.classList.add('show');clearTimeout(showToast._t);showToast._t=setTimeout(()=>t.classList.remove('show'),2400);}
+function gate(msg,showBtn){$('gate-msg').textContent=msg;$('btn-signin').style.display=showBtn?'':'none';$('gate').classList.add('open');}
 
-// Persons
-function loadPersons(){
-  try{const r=localStorage.getItem(PERSONS_KEY);if(r){persons=JSON.parse(r);return;}}catch(e){}
-  persons=[{id:'person1',name:'Person 1',color:PERSON_COLORS[0]},{id:'person2',name:'Person 2',color:PERSON_COLORS[1]}];
+// ---------- 狀態 ----------
+let fb=null;              // Firebase 函式與實例
+let user=null,myEmail='';
+let schedules=[];          // [{id,name,ownerEmail,role}]
+let sid=null,schedule=null,role=null;
+let persons=[];
+let cache={};              // docId -> items[]（目前行程表全部的活動）
+let dirty=new Set();       // 等待寫入的 docId
+let unsubs=[];
+let currentPid=null,currentSem='fall',viewMode='single',allSem='fall';
+let visiblePersons=new Set(),knownPersons=new Set();
+let events=[],editId=null,selectedColor=0,pendingCell=null,resizeState=null,dragging=false;
+let clipboard=null,ctxTarget=null,needsRender=false;
+
+const editable=()=>canEdit(role);
+const curPerson=()=>persons.find(p=>p.id===currentPid);
+const loadEvents=(pid,sem)=>(cache[eventDocId(pid,sem)]||[]).filter(validEvent);
+
+// ---------- 儲存 ----------
+function setStatus(s){$('save-status').textContent=s;}
+async function flushSaves(){
+  if(!sid||!editable())return;
+  const ids=[...dirty];dirty.clear();
+  if(!ids.length)return;
+  setStatus('儲存中⋯');
+  try{
+    await Promise.all(ids.map(id=>fb.setDoc(fb.doc(fb.db,'schedules',sid,'events',id),{items:cache[id]||[],updatedAt:fb.serverTimestamp()})));
+    if(!dirty.size)setStatus(navigator.onLine?'✓ 已儲存':'離線（連線後同步）');
+  }catch(e){
+    console.error(e);ids.forEach(id=>dirty.add(id));
+    setStatus('⚠ 儲存失敗');showToast(e.code==='permission-denied'?'你沒有編輯這份行程表的權限':'儲存失敗，請檢查網路');
+  }
 }
-function savePersons(){localStorage.setItem(PERSONS_KEY,JSON.stringify(persons));}
-function loadEvents(pid,sem){try{const r=localStorage.getItem(evKey(pid,sem));if(r)return JSON.parse(r);}catch(e){}return[];}
-function saveCurrentEvents(){localStorage.setItem(evKey(currentPid,currentSem),JSON.stringify(events));}
+const queueSave=debounce(flushSaves,500);
+// 目前顯示中的活動有變動 → 更新快取、重畫、排程寫入
+function commit(){
+  if(!editable())return;
+  const id=eventDocId(currentPid,currentSem);
+  cache[id]=events.map(e=>({...e}));
+  dirty.add(id);setStatus('未儲存⋯');queueSave();
+  renderEvents();
+}
+async function savePersonsRemote(){
+  try{await fb.updateDoc(fb.doc(fb.db,'schedules',sid),{persons,updatedAt:fb.serverTimestamp()});}
+  catch(e){console.error(e);showToast('成員儲存失敗');}
+}
+window.addEventListener('beforeunload',e=>{if(queueSave.pending()||dirty.size){queueSave.flush();e.preventDefault();e.returnValue='';}});
 
-// Mode switching
+// ---------- 行程表載入 ----------
+async function listSchedules(){
+  const col=fb.collection(fb.db,'schedules');
+  const [own,ed,vw]=await Promise.all([
+    fb.getDocs(fb.query(col,fb.where('ownerUid','==',user.uid))),
+    fb.getDocs(fb.query(col,fb.where('editors','array-contains',myEmail))),
+    fb.getDocs(fb.query(col,fb.where('viewers','array-contains',myEmail))),
+  ]);
+  const out=[];
+  own.forEach(d=>out.push({id:d.id,name:d.data().name,ownerEmail:d.data().ownerEmail,role:'owner'}));
+  ed.forEach(d=>out.push({id:d.id,name:d.data().name,ownerEmail:d.data().ownerEmail,role:'editor'}));
+  vw.forEach(d=>out.push({id:d.id,name:d.data().name,ownerEmail:d.data().ownerEmail,role:'viewer'}));
+  return out;
+}
+async function ensureMySchedule(){
+  let list=await listSchedules();
+  if(!list.some(s=>s.role==='owner')){
+    const base=(user.displayName||myEmail.split('@')[0]).slice(0,30);
+    const persons0=[{id:'p'+Date.now(),name:'小孩 1',color:PERSON_COLORS[0]}];
+    const ref=await fb.addDoc(fb.collection(fb.db,'schedules'),{
+      ownerUid:user.uid,ownerEmail:myEmail,name:`${base} 家的行程`,
+      editors:[],viewers:[],persons:persons0,updatedAt:fb.serverTimestamp()});
+    await maybeImportLocal(ref.id);
+    list=await listSchedules();
+  }
+  return list;
+}
+// 舊版存在這台瀏覽器的資料，詢問是否搬到雲端
+async function maybeImportLocal(newSid){
+  let old=null;
+  try{if(localStorage.getItem(IMPORTED_KEY))return;old=JSON.parse(localStorage.getItem(OLD_PERSONS_KEY)||'null');}catch(e){return;}
+  if(!Array.isArray(old)||!old.length)return;
+  if(!confirm('這台電腦裡有舊版的行程資料，要匯入到你的雲端行程表嗎？'))return;
+  const ps=old.map(p=>({id:String(p.id),name:String(p.name).slice(0,30),color:safeColor(p.color)}));
+  const batch=fb.writeBatch(fb.db);
+  batch.update(fb.doc(fb.db,'schedules',newSid),{persons:ps});
+  ps.forEach(p=>SEMESTERS.forEach(sem=>{
+    let items=[];try{items=JSON.parse(localStorage.getItem(`wk_ev_${p.id}_${sem}`)||'[]');}catch(e){}
+    if(Array.isArray(items)&&items.length)batch.set(fb.doc(fb.db,'schedules',newSid,'events',eventDocId(p.id,sem)),{items,updatedAt:fb.serverTimestamp()});
+  }));
+  await batch.commit();
+  try{localStorage.setItem(IMPORTED_KEY,'1');}catch(e){}
+  showToast('✓ 舊資料已匯入');
+}
+
+function renderScheduleSelect(){
+  const sel=$('schedule-select');sel.replaceChildren();
+  schedules.forEach(s=>{
+    const label=s.role==='owner'?`🏠 ${s.name}`:`${s.name}（${s.role==='editor'?'可編輯':'唯讀'}）`;
+    const o=el('option',null,label);o.value=s.id;if(s.id===sid)o.selected=true;sel.appendChild(o);
+  });
+}
+
+function openSchedule(id){
+  queueSave.flush();
+  unsubs.forEach(u=>u());unsubs=[];
+  sid=id;schedule=null;role=null;persons=[];cache={};dirty.clear();events=[];currentPid=null;visiblePersons=new Set();knownPersons=new Set();
+  try{localStorage.setItem('wk_last_sid',id);}catch(e){}
+  renderScheduleSelect();renderEvents();setStatus('載入中⋯');
+  const onErr=e=>{
+    console.error(e);
+    if(e.code==='permission-denied'){
+      showToast('你已經沒有這份行程表的權限');
+      schedules=schedules.filter(s=>s.id!==id);
+      const mine=schedules.find(s=>s.role==='owner');
+      if(mine&&mine.id!==id)openSchedule(mine.id);
+    }else setStatus('⚠ 連線錯誤');
+  };
+  unsubs.push(fb.onSnapshot(fb.doc(fb.db,'schedules',id),snap=>{
+    if(!snap.exists()){onErr({code:'permission-denied'});return;}
+    schedule=snap.data();
+    role=roleFor(schedule,user.uid,myEmail);
+    if(!role){onErr({code:'permission-denied'});return;}
+    persons=(schedule.persons||[]).map(p=>({id:String(p.id),name:String(p.name||''),color:safeColor(p.color)}));
+    persons.forEach(p=>{if(!knownPersons.has(p.id)){knownPersons.add(p.id);visiblePersons.add(p.id);}});
+    if(!persons.some(p=>p.id===currentPid))currentPid=persons[0]?.id||null;
+    const entry=schedules.find(s=>s.id===id);if(entry){entry.name=schedule.name;entry.role=role;}
+    applyRole();renderScheduleSelect();updatePersonSelect();
+    if($('manage-overlay').classList.contains('open'))renderManage();
+    if($('share-overlay').classList.contains('open'))renderShare();
+    refreshFromCache();
+  },onErr));
+  unsubs.push(fb.onSnapshot(fb.collection(fb.db,'schedules',id,'events'),snap=>{
+    snap.docChanges().forEach(ch=>{
+      if(dirty.has(ch.doc.id))return; // 本機還有沒存的修改，以本機為準
+      if(ch.type==='removed')delete cache[ch.doc.id];
+      else cache[ch.doc.id]=Array.isArray(ch.doc.data().items)?ch.doc.data().items:[];
+    });
+    if(!snap.metadata.hasPendingWrites&&!dirty.size&&!queueSave.pending())setStatus(navigator.onLine?'✓ 已儲存':'離線');
+    refreshFromCache();
+  },onErr));
+}
+
+// 別人的修改進來：若正在編輯就先等，結束後再套用
+function busy(){return $('event-overlay').classList.contains('open')||!!resizeState||dragging;}
+function refreshFromCache(){
+  if(busy()){needsRender=true;return;}
+  needsRender=false;
+  if(!dirty.has(eventDocId(currentPid,currentSem)))events=loadEvents(currentPid,currentSem).map(e=>({...e}));
+  applyHeaderColor();
+  if(viewMode==='all'){renderPersonChips();renderAllEvents();}else renderEvents();
+}
+function afterBusy(){if(needsRender)refreshFromCache();}
+
+function applyRole(){
+  document.body.classList.toggle('readonly',!editable());
+  document.body.classList.toggle('is-owner',role==='owner');
+  if(!editable()&&$('event-overlay').classList.contains('open'))closeEvModal();
+}
+function applyHeaderColor(){
+  const c=viewMode==='single'?(curPerson()?.color||'var(--accent)'):'var(--accent)';
+  $('cal-header').style.background=c;
+  document.querySelectorAll('.th-day').forEach(th=>th.style.background=c);
+}
+
+// ---------- 模式與切換 ----------
 function setMode(mode){
   viewMode=mode;
   $('tab-single').classList.toggle('active',mode==='single');
@@ -276,75 +483,43 @@ function setMode(mode){
   $('single-controls').style.display=mode==='single'?'flex':'none';
   $('all-controls').style.display=mode==='all'?'flex':'none';
   $('view-all-bar').classList.toggle('visible',mode==='all');
-  $('btn-add').style.display=mode==='single'?'':'none';
-  $('btn-save').style.display=mode==='single'?'':'none';
-  $('btn-clear').style.display=mode==='single'?'':'none';
-  // header stays accent color in all-mode
-  $('cal-header').style.background=mode==='single'?(curPerson()?.color||'var(--accent)'):'var(--accent)';
-  document.querySelectorAll('.th-day:not(.th-corner)').forEach(th=>th.style.background=mode==='single'?(curPerson()?.color||'var(--accent)'):'var(--accent)');
-  if(mode==='all'){
-    renderPersonChips();
-    renderAllEvents();
-  } else {
-    renderEvents();
-  }
+  $('btn-add').style.visibility=mode==='single'?'':'hidden';
+  $('btn-clear').style.visibility=mode==='single'?'':'hidden';
+  applyHeaderColor();
+  if(mode==='all'){renderPersonChips();renderAllEvents();}else renderEvents();
 }
-
 function switchView(pid,sem){
-  currentPid=pid; currentSem=sem;
-  const p=curPerson();
-  if(p && viewMode==='single'){
-    $('cal-header').style.background=p.color;
-    document.querySelectorAll('.th-day:not(.th-corner)').forEach(th=>th.style.background=p.color);
-  }
-  events=loadEvents(pid,sem);
-  renderEvents();
-  updatePersonSelect();
+  queueSave.flush();
+  currentPid=pid;currentSem=sem;
+  events=loadEvents(pid,sem).map(e=>({...e}));
+  applyHeaderColor();renderEvents();updatePersonSelect();
   $('semester-select').value=sem;
 }
-
 function updatePersonSelect(){
-  const sel=$('person-select');sel.innerHTML='';
-  persons.forEach(p=>{
-    const o=document.createElement('option');
-    o.value=p.id;o.textContent=p.name;
-    if(p.id===currentPid)o.selected=true;
-    sel.appendChild(o);
-  });
+  const sel=$('person-select');sel.replaceChildren();
+  persons.forEach(p=>{const o=el('option',null,p.name);o.value=p.id;if(p.id===currentPid)o.selected=true;sel.appendChild(o);});
 }
-
-// Person chips for view-all
 function renderPersonChips(){
-  const container=$('person-chips');container.innerHTML='';
-  // init visiblePersons if empty
-  if(visiblePersons.size===0) persons.forEach(p=>visiblePersons.add(p.id));
+  const box=$('person-chips');box.replaceChildren();
   persons.forEach(p=>{
-    const chip=document.createElement('div');
-    chip.className='person-chip '+(visiblePersons.has(p.id)?'checked':'unchecked');
-    chip.style.cssText=`background:${p.color}22;border-color:${visiblePersons.has(p.id)?p.color:'transparent'};color:${p.color};`;
-    chip.innerHTML=`<div class="chip-dot" style="background:${p.color}"></div>${p.name}`;
-    chip.addEventListener('click',()=>{
-      if(visiblePersons.has(p.id)) visiblePersons.delete(p.id);
-      else visiblePersons.add(p.id);
-      renderPersonChips();
-      renderAllEvents();
-    });
-    container.appendChild(chip);
+    const on=visiblePersons.has(p.id);
+    const chip=el('div','person-chip '+(on?'checked':'unchecked'));
+    chip.style.cssText=`background:${p.color}22;border-color:${on?p.color:'transparent'};color:${p.color};`;
+    const dot=el('div','chip-dot');dot.style.background=p.color;
+    chip.append(dot,document.createTextNode(p.name));
+    chip.addEventListener('click',()=>{on?visiblePersons.delete(p.id):visiblePersons.add(p.id);renderPersonChips();renderAllEvents();});
+    box.appendChild(chip);
   });
 }
 
-// Grid
+// ---------- 表格 ----------
 function buildGrid(){
-  const tb=$('cal-body');tb.innerHTML='';
+  const tb=$('cal-body');tb.replaceChildren();
   for(let s=0;s<SLOTS;s++){
     const tr=document.createElement('tr'),isH=s%2===0;
-    const td0=document.createElement('td');
-    td0.className='time-cell'+(isH?' hour':' half');
-    td0.textContent=isH?fmt12(slotToTime(s)):':30';
-    tr.appendChild(td0);
+    tr.appendChild(el('td','time-cell'+(isH?' hour':' half'),isH?fmt12(slotToTime(s)):':30'));
     for(let d=0;d<7;d++){
-      const td=document.createElement('td');
-      td.className='day-cell'+(isH?' hour-border':' half-border');
+      const td=el('td','day-cell'+(isH?' hour-border':' half-border'));
       td.dataset.day=d;td.dataset.slot=s;
       td.addEventListener('click',onCellClick);
       td.addEventListener('contextmenu',e=>{e.preventDefault();showCtx(e,{evId:null,day:d,slot:s});});
@@ -355,105 +530,85 @@ function buildGrid(){
     tb.appendChild(tr);
   }
 }
-
-// Single mode render
 function renderEvents(){
   document.querySelectorAll('.event-block,.overlap-block').forEach(e=>e.remove());
   if(viewMode!=='single')return;
-  events.forEach(ev=>{
+  const can=editable();
+  events.filter(validEvent).forEach(ev=>{
     const s0=timeToSlot(ev.start),s1=timeToSlot(ev.end),cnt=Math.max(1,s1-s0);
     const cell=getCell(ev.day,s0);if(!cell)return;
-    const b=document.createElement('div');
-    b.className='event-block editable';b.dataset.id=ev.id;b.draggable=true;
     const c=COLORS[ev.color]||COLORS[0];
+    const b=el('div','event-block '+(can?'editable':'locked'));
+    b.dataset.id=ev.id;b.draggable=can;
     b.style.cssText=`background:${c.bg};color:${c.text};top:1px;height:${cnt*ROW_H-3}px`;
-    b.innerHTML=`<div class="ev-title">${ev.name}</div>${cnt>1?`<div class="ev-time">${fmt12(ev.start)} – ${fmt12(ev.end)}</div>`:''}<button class="ev-del">✕</button><div class="ev-resize"></div>`;
-    b.querySelector('.ev-del').addEventListener('click',e=>{e.stopPropagation();delEvent(ev.id);});
-    b.querySelector('.ev-resize').addEventListener('mousedown',e=>startResize(e,ev.id));
-    b.addEventListener('click',e=>{e.stopPropagation();openEdit(ev.id);});
-    b.addEventListener('contextmenu',e=>{e.preventDefault();e.stopPropagation();showCtx(e,{evId:ev.id,day:ev.day,slot:s0});});
-    b.addEventListener('dragstart',e=>{e.dataTransfer.setData('text/plain',ev.id);setTimeout(()=>b.classList.add('dragging'),0);});
-    b.addEventListener('dragend',()=>b.classList.remove('dragging'));
+    b.title=`${ev.name}  ${fmt12(ev.start)} – ${fmt12(ev.end)}`;
+    b.appendChild(el('div','ev-title',String(ev.name||'')));
+    if(cnt>1)b.appendChild(el('div','ev-time',`${fmt12(ev.start)} – ${fmt12(ev.end)}`));
+    if(can){
+      const del=el('button','ev-del','✕');
+      del.addEventListener('click',e=>{e.stopPropagation();delEvent(ev.id);});
+      const rs=el('div','ev-resize');
+      rs.addEventListener('mousedown',e=>startResize(e,ev.id));
+      b.append(del,rs);
+      b.addEventListener('click',e=>{e.stopPropagation();openEdit(ev.id);});
+      b.addEventListener('contextmenu',e=>{e.preventDefault();e.stopPropagation();showCtx(e,{evId:ev.id,day:ev.day,slot:s0});});
+      b.addEventListener('dragstart',e=>{dragging=true;e.dataTransfer.setData('text/plain',String(ev.id));setTimeout(()=>b.classList.add('dragging'),0);});
+      b.addEventListener('dragend',()=>{dragging=false;b.classList.remove('dragging');afterBusy();});
+    }else{
+      b.addEventListener('click',e=>e.stopPropagation());
+    }
     cell.appendChild(b);
   });
 }
-
-// View-all mode render
 function renderAllEvents(){
   document.querySelectorAll('.event-block,.overlap-block').forEach(e=>e.remove());
   if(viewMode!=='all')return;
-
-  const sem=allSem;
-  // Gather all visible persons' events
-  const allEvs=[]; // {pid, ev}
-  persons.filter(p=>visiblePersons.has(p.id)).forEach(p=>{
-    loadEvents(p.id,sem).forEach(ev=>allEvs.push({pid:p.id,person:p,ev}));
-  });
-
-  // Group by day+slot for overlap detection
-  // Build slot occupancy: day -> slot -> [pid list]
-  const occ={}; // `${day}-${slot}` -> Set of pids
-  allEvs.forEach(({pid,ev})=>{
-    const s0=timeToSlot(ev.start),s1=timeToSlot(ev.end);
-    for(let s=s0;s<s1;s++){
-      const k=`${ev.day}-${s}`;
-      if(!occ[k])occ[k]=new Set();
-      occ[k].add(pid);
-    }
-  });
-
-  // Render each person's events with slight horizontal offset
   const visArr=persons.filter(p=>visiblePersons.has(p.id));
-  const n=visArr.length;
-
-  allEvs.forEach(({pid,person,ev})=>{
-    const s0=timeToSlot(ev.start),s1=timeToSlot(ev.end),cnt=Math.max(1,s1-s0);
-    const cell=getCell(ev.day,s0);if(!cell)return;
-    const idx=visArr.findIndex(p=>p.id===pid);
-    const slotW=100/n;
-    const left=idx*slotW;
-
-    const b=document.createElement('div');
-    b.className='event-block readonly';
-    b.style.cssText=`background:${person.color}22;color:${person.color};border:1.5px solid ${person.color};top:1px;height:${cnt*ROW_H-3}px;left:calc(${left}% + 1px);width:calc(${slotW}% - 2px);border-radius:4px;`;
-    b.innerHTML=`<div class="ev-title" style="font-size:9px">${ev.name}</div>${cnt>1?`<div class="ev-owner">${person.name}</div>`:''}`;
-    cell.appendChild(b);
+  const n=visArr.length||1;
+  const occ={};
+  visArr.forEach((p,idx)=>{
+    loadEvents(p.id,allSem).forEach(ev=>{
+      const s0=timeToSlot(ev.start),s1=timeToSlot(ev.end),cnt=Math.max(1,s1-s0);
+      for(let s=s0;s<s1;s++){const k=`${ev.day}-${s}`;(occ[k]||(occ[k]=new Set())).add(p.id);}
+      const cell=getCell(ev.day,s0);if(!cell)return;
+      const w=100/n;
+      const b=el('div','event-block readonly');
+      b.style.cssText=`background:${p.color}22;color:${p.color};border:1.5px solid ${p.color};top:1px;height:${cnt*ROW_H-3}px;left:calc(${idx*w}% + 1px);width:calc(${w}% - 2px);border-radius:4px;`;
+      const tt=el('div','ev-title',String(ev.name||''));tt.style.fontSize='9px';b.appendChild(tt);
+      if(cnt>1)b.appendChild(el('div','ev-owner',p.name));
+      cell.appendChild(b);
+    });
   });
-
-  // Render overlap indicators
-  const days=[0,1,2,3,4,5,6];
-  days.forEach(d=>{
-    for(let s=0;s<SLOTS;s++){
-      const k=`${d}-${s}`;
-      if(occ[k]&&occ[k].size>=2){
-        const cell=getCell(d,s);if(!cell)return;
-        const ov=document.createElement('div');
-        ov.className='overlap-block';
-        ov.style.cssText=`top:0;height:${ROW_H}px;`;
-        ov.title=`Overlap: ${[...occ[k]].map(pid=>persons.find(p=>p.id===pid)?.name).join(' & ')}`;
-        cell.appendChild(ov);
-      }
-    }
+  Object.entries(occ).forEach(([k,set])=>{
+    if(set.size<2)return;
+    const[d,s]=k.split('-').map(Number);const cell=getCell(d,s);if(!cell)return;
+    const ov=el('div','overlap-block');ov.style.cssText=`top:0;height:${ROW_H}px;`;
+    ov.title='重疊：'+[...set].map(pid=>persons.find(p=>p.id===pid)?.name).join(' & ');
+    cell.appendChild(ov);
   });
 }
 
+// ---------- 編輯 ----------
 function onCellClick(e){
-  if(viewMode==='all')return;
+  if(viewMode==='all'||!editable()||!currentPid)return;
   if(e.target.closest('.event-block'))return;
   const td=e.currentTarget;
   pendingCell={day:+td.dataset.day,slot:+td.dataset.slot};
   openAdd();
 }
 function onDrop(e){
-  if(viewMode==='all')return;
+  dragging=false;
+  if(viewMode==='all'||!editable())return;
   e.preventDefault();
   const id=+e.dataTransfer.getData('text/plain'),ev=events.find(v=>v.id===id);if(!ev)return;
   const dur=timeToSlot(ev.end)-timeToSlot(ev.start),ns=+e.currentTarget.dataset.slot;
-  ev.day=+e.currentTarget.dataset.day;ev.start=slotToTime(ns);ev.end=slotToTime(Math.min(ns+dur,SLOTS));
-  renderEvents();
+  const start=Math.min(ns,SLOTS-dur);
+  ev.day=+e.currentTarget.dataset.day;ev.start=slotToTime(start);ev.end=slotToTime(start+dur);
+  commit();afterBusy();
 }
-function delEvent(id){events=events.filter(e=>e.id!==id);closeEvModal();renderEvents();}
+function delEvent(id){if(!editable())return;events=events.filter(e=>e.id!==id);closeEvModal();commit();}
 function startResize(e,id){
+  if(!editable())return;
   e.preventDefault();e.stopPropagation();
   const ev=events.find(v=>v.id===id);if(!ev)return;
   resizeState={id,startY:e.clientY,origEnd:ev.end};
@@ -467,81 +622,122 @@ function onResizeMove(e){
   ev.end=slotToTime(Math.max(timeToSlot(ev.start)+1,Math.min(SLOTS,timeToSlot(resizeState.origEnd)+delta)));
   renderEvents();
 }
-function onResizeEnd(){resizeState=null;document.removeEventListener('mousemove',onResizeMove);document.removeEventListener('mouseup',onResizeEnd);}
-
-// Event modal
+function onResizeEnd(){
+  const changed=resizeState;resizeState=null;
+  document.removeEventListener('mousemove',onResizeMove);document.removeEventListener('mouseup',onResizeEnd);
+  if(changed)commit();afterBusy();
+}
 function openAdd(){
   editId=null;$('modal-title').textContent='新增活動';$('ev-name').value='';
   $('ev-start').value=slotToTime(pendingCell.slot);
   $('ev-end').value=slotToTime(Math.min(pendingCell.slot+2,SLOTS));
   $('modal-delete').style.display='none';
   selectedColor=Math.floor(Math.random()*COLORS.length);updateSwatches();
-  $('event-overlay').classList.add('open');
-  setTimeout(()=>$('ev-name').focus(),60);
+  $('event-overlay').classList.add('open');setTimeout(()=>$('ev-name').focus(),60);
 }
 function openEdit(id){
+  if(!editable())return;
   const ev=events.find(e=>e.id===id);if(!ev)return;
   editId=id;$('modal-title').textContent='編輯活動';
   $('ev-name').value=ev.name;$('ev-start').value=ev.start;$('ev-end').value=ev.end;
   $('modal-delete').style.display='block';
   selectedColor=ev.color;updateSwatches();
-  $('event-overlay').classList.add('open');
-  setTimeout(()=>$('ev-name').focus(),60);
+  $('event-overlay').classList.add('open');setTimeout(()=>$('ev-name').focus(),60);
 }
 function updateSwatches(){
-  const row=$('color-row');row.innerHTML='';
+  const row=$('color-row');row.replaceChildren();
   COLORS.forEach((c,i)=>{
-    const sw=document.createElement('div');
-    sw.className='color-swatch'+(i===selectedColor?' selected':'');
+    const sw=el('div','color-swatch'+(i===selectedColor?' selected':''));
     sw.style.cssText=`background:${c.bg};border-color:${i===selectedColor?c.text:'transparent'}`;
     sw.addEventListener('click',()=>{selectedColor=i;updateSwatches();});
     row.appendChild(sw);
   });
 }
 function saveEvModal(){
+  if(!editable())return;
   const name=$('ev-name').value.trim();if(!name){$('ev-name').focus();return;}
   const start=$('ev-start').value,end=$('ev-end').value;
   if(!start||!end||start>=end){alert('結束時間需晚於開始時間');return;}
   if(editId!==null){const ev=events.find(e=>e.id===editId);if(ev)Object.assign(ev,{name,start,end,color:selectedColor});}
   else events.push({id:Date.now(),day:pendingCell.day,name,start,end,color:selectedColor});
-  closeEvModal();renderEvents();
+  closeEvModal();commit();
 }
-function closeEvModal(){$('event-overlay').classList.remove('open');editId=null;pendingCell=null;}
+function closeEvModal(){$('event-overlay').classList.remove('open');editId=null;pendingCell=null;afterBusy();}
 
-// Manage modal
+// ---------- 成員 ----------
 function renderManage(){
-  const list=$('person-list');list.innerHTML='';
+  const list=$('person-list');list.replaceChildren();
   persons.forEach(p=>{
-    const row=document.createElement('div');row.className='person-row';
-    row.innerHTML=`<div class="person-dot" style="background:${p.color}"></div><div class="person-name-label">${p.name}</div>${p.id===currentPid?'<span class="person-cur-badge">目前</span>':''}<button class="person-del-btn" data-id="${p.id}">刪除</button>`;
-    row.querySelector('.person-del-btn').addEventListener('click',()=>deletePerson(p.id));
+    const row=el('div','person-row');
+    const dot=el('div','person-dot');dot.style.background=p.color;
+    row.append(dot,el('div','person-name-label',p.name));
+    if(p.id===currentPid)row.appendChild(el('span','person-cur-badge','目前'));
+    if(editable()){const b=el('button','person-del-btn','刪除');b.addEventListener('click',()=>deletePerson(p.id));row.appendChild(b);}
     list.appendChild(row);
   });
 }
-function deletePerson(id){
+async function deletePerson(id){
+  if(!editable())return;
   if(persons.length<=1){alert('至少需要一位成員');return;}
-  if(!confirm(`確定刪除「${persons.find(p=>p.id===id)?.name}」？`))return;
-  SEMESTERS.forEach(s=>localStorage.removeItem(evKey(id,s)));
-  persons=persons.filter(p=>p.id!==id);
-  visiblePersons.delete(id);
-  savePersons();
+  const p=persons.find(x=>x.id===id);
+  if(!confirm(`確定刪除「${p?.name}」和他所有季節的行程？`))return;
+  persons=persons.filter(x=>x.id!==id);visiblePersons.delete(id);
+  SEMESTERS.forEach(s=>{const d=eventDocId(id,s);dirty.delete(d);delete cache[d];});
   if(currentPid===id)switchView(persons[0].id,currentSem);
   renderManage();updatePersonSelect();
+  await savePersonsRemote();
+  try{await Promise.all(SEMESTERS.map(s=>fb.deleteDoc(fb.doc(fb.db,'schedules',sid,'events',eventDocId(id,s)))));}catch(e){console.error(e);}
+}
+function addPerson(){
+  if(!editable())return;
+  const inp=$('new-person-input'),name=inp.value.trim().slice(0,30);if(!name)return;
+  const id='p'+Date.now();
+  persons.push({id,name,color:PERSON_COLORS[persons.length%PERSON_COLORS.length]});
+  visiblePersons.add(id);knownPersons.add(id);inp.value='';
+  updatePersonSelect();renderManage();
   if(viewMode==='all'){renderPersonChips();renderAllEvents();}
+  savePersonsRemote();
 }
 
-// Context menu
+// ---------- 分享 ----------
+function renderShare(){
+  const list=$('share-list');list.replaceChildren();
+  const rows=[...(schedule?.editors||[]).map(e=>[e,'edit']),...(schedule?.viewers||[]).map(e=>[e,'view'])];
+  if(!rows.length)list.appendChild(el('div','empty-note','還沒有分享給任何人。'));
+  rows.forEach(([email,level])=>{
+    const row=el('div','person-row');
+    row.appendChild(el('div','person-name-label',email));
+    const sel=el('select','small-sel');
+    [['edit','可編輯'],['view','只能看']].forEach(([v,t])=>{const o=el('option',null,t);o.value=v;if(v===level)o.selected=true;sel.appendChild(o);});
+    sel.addEventListener('change',()=>updateShares(addShare(schedule,email,sel.value)));
+    const rm=el('button','person-del-btn','移除');
+    rm.addEventListener('click',()=>{if(confirm(`不再分享給 ${email}？`))updateShares(removeShare(schedule,email));});
+    row.append(sel,rm);list.appendChild(row);
+  });
+}
+async function updateShares(next){
+  try{await fb.updateDoc(fb.doc(fb.db,'schedules',sid),{...next,updatedAt:fb.serverTimestamp()});showToast('✓ 分享設定已更新');}
+  catch(e){console.error(e);showToast('分享設定失敗');}
+}
+function onShareAdd(){
+  if(role!=='owner')return;
+  const inp=$('share-email');
+  try{updateShares(addShare(schedule,inp.value,$('share-level').value));inp.value='';}
+  catch(e){alert(e.message==='self'?'這是你自己的帳號喔':'請輸入正確的 Email');}
+}
+
+// ---------- 右鍵選單 ----------
 function showCtx(e,target){
-  if(viewMode==='all')return;
+  if(viewMode==='all'||!editable())return;
   ctxTarget=target;
-  const menu=$('ctx-menu'),hasEv=!!target.evId,hasClip=!!clipboard;
+  const hasEv=!!target.evId,hasClip=!!clipboard;
   $('ctx-copy').classList.toggle('disabled',!hasEv);
   $('ctx-paste').classList.toggle('disabled',!hasClip);
   $('ctx-paste-day').classList.toggle('disabled',!(hasClip&&clipboard.type==='day'));
   $('ctx-edit').classList.toggle('disabled',!hasEv);
   $('ctx-delete').classList.toggle('disabled',!hasEv);
-  menu.style.left=e.clientX+'px';menu.style.top=e.clientY+'px';
-  menu.classList.add('open');
+  const menu=$('ctx-menu');
+  menu.style.left=e.clientX+'px';menu.style.top=e.clientY+'px';menu.classList.add('open');
   requestAnimationFrame(()=>{
     const r=menu.getBoundingClientRect();
     if(r.right>window.innerWidth)menu.style.left=(e.clientX-r.width)+'px';
@@ -551,7 +747,6 @@ function showCtx(e,target){
 function hideCtx(){$('ctx-menu').classList.remove('open');}
 document.addEventListener('click',hideCtx);
 document.addEventListener('keydown',e=>{if(e.key==='Escape')hideCtx();});
-
 $('ctx-copy').addEventListener('click',()=>{
   const ev=events.find(v=>v.id===ctxTarget?.evId);if(!ev)return;
   clipboard={type:'event',data:{...ev}};showToast('📋 已複製：'+ev.name);
@@ -560,11 +755,10 @@ $('ctx-copy-day').addEventListener('click',()=>{
   if(!ctxTarget)return;
   const dayEvs=events.filter(v=>v.day===ctxTarget.day).map(v=>({...v}));
   clipboard={type:'day',data:dayEvs};
-  const D=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
-  showToast(`📅 已複製 ${D[ctxTarget.day]} 的 ${dayEvs.length} 個活動`);
+  showToast(`📅 已複製 ${DAY_SHORT[ctxTarget.day]} 的 ${dayEvs.length} 個活動`);
 });
 $('ctx-paste').addEventListener('click',()=>{
-  if(!clipboard||!ctxTarget)return;
+  if(!clipboard||!ctxTarget||!editable())return;
   if(clipboard.type==='event'){
     events.push({...clipboard.data,id:Date.now(),day:ctxTarget.day});
     showToast('📌 已貼上：'+clipboard.data.name);
@@ -572,54 +766,78 @@ $('ctx-paste').addEventListener('click',()=>{
     clipboard.data.forEach((src,i)=>events.push({...src,id:Date.now()+i,day:ctxTarget.day}));
     showToast(`📌 已貼上 ${clipboard.data.length} 個活動`);
   }
-  renderEvents();
+  commit();
 });
 $('ctx-paste-day').addEventListener('click',()=>{
-  if(!clipboard||clipboard.type!=='day'||!ctxTarget)return;
-  const D=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
+  if(!clipboard||clipboard.type!=='day'||!ctxTarget||!editable())return;
   clipboard.data.forEach((src,i)=>events.push({...src,id:Date.now()+i,day:ctxTarget.day}));
-  renderEvents();showToast(`🗓 整天已貼上到 ${D[ctxTarget.day]}`);
+  commit();showToast(`🗓 整天已貼上到 ${DAY_SHORT[ctxTarget.day]}`);
 });
 $('ctx-edit').addEventListener('click',()=>{if(ctxTarget?.evId)openEdit(ctxTarget.evId);});
 $('ctx-delete').addEventListener('click',()=>{if(ctxTarget?.evId)delEvent(ctxTarget.evId);});
 
-function showToast(msg){
-  const t=$('saved-toast');t.textContent=msg||'✓ 已儲存';
-  t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2200);
-}
-
-// Bindings
+// ---------- 綁定 ----------
 $('tab-single').addEventListener('click',()=>setMode('single'));
 $('tab-all').addEventListener('click',()=>setMode('all'));
+$('schedule-select').addEventListener('change',e=>openSchedule(e.target.value));
 $('person-select').addEventListener('change',e=>switchView(e.target.value,currentSem));
 $('semester-select').addEventListener('change',e=>switchView(currentPid,e.target.value));
 $('all-semester-select').addEventListener('change',e=>{allSem=e.target.value;renderAllEvents();});
 $('btn-manage').addEventListener('click',()=>{renderManage();$('manage-overlay').classList.add('open');});
 $('manage-close').addEventListener('click',()=>$('manage-overlay').classList.remove('open'));
 $('manage-overlay').addEventListener('click',e=>{if(e.target===$('manage-overlay'))$('manage-overlay').classList.remove('open');});
-$('btn-add').addEventListener('click',()=>{pendingCell={day:0,slot:timeToSlot('09:00')};openAdd();});
-$('btn-save').addEventListener('click',()=>{saveCurrentEvents();showToast('✓ 已儲存');});
-$('btn-clear').addEventListener('click',()=>{if(confirm('確定清除目前學期的所有活動？')){events=[];renderEvents();}});
+$('btn-share').addEventListener('click',()=>{renderShare();$('share-overlay').classList.add('open');setTimeout(()=>$('share-email').focus(),60);});
+$('share-close').addEventListener('click',()=>$('share-overlay').classList.remove('open'));
+$('share-overlay').addEventListener('click',e=>{if(e.target===$('share-overlay'))$('share-overlay').classList.remove('open');});
+$('share-add-btn').addEventListener('click',onShareAdd);
+$('share-email').addEventListener('keydown',e=>{if(e.key==='Enter')onShareAdd();});
+$('btn-add').addEventListener('click',()=>{if(!editable()||!currentPid)return;pendingCell={day:0,slot:timeToSlot('09:00')};openAdd();});
+$('btn-clear').addEventListener('click',()=>{if(editable()&&confirm('確定清除目前季節的所有活動？')){events=[];commit();}});
 $('modal-cancel').addEventListener('click',closeEvModal);
 $('modal-save').addEventListener('click',saveEvModal);
 $('modal-delete').addEventListener('click',()=>delEvent(editId));
 $('event-overlay').addEventListener('click',e=>{if(e.target===$('event-overlay'))closeEvModal();});
 $('ev-name').addEventListener('keydown',e=>{if(e.key==='Enter')saveEvModal();});
-$('add-person-btn').addEventListener('click',()=>{
-  const inp=$('new-person-input'),name=inp.value.trim();if(!name)return;
-  const id='p'+Date.now(),color=PERSON_COLORS[persons.length%PERSON_COLORS.length];
-  persons.push({id,name,color});savePersons();
-  visiblePersons.add(id);
-  inp.value='';updatePersonSelect();renderManage();
-  if(viewMode==='all'){renderPersonChips();renderAllEvents();}
-});
-$('new-person-input').addEventListener('keydown',e=>{if(e.key==='Enter')$('add-person-btn').click();});
+$('add-person-btn').addEventListener('click',addPerson);
+$('new-person-input').addEventListener('keydown',e=>{if(e.key==='Enter')addPerson();});
+window.addEventListener('online',()=>{if(!dirty.size)setStatus('✓ 已儲存');else queueSave();});
+window.addEventListener('offline',()=>setStatus('離線（連線後同步）'));
 
-// Init
-loadPersons();buildGrid();
-currentPid=persons[0].id;
-persons.forEach(p=>visiblePersons.add(p.id));
-switchView(currentPid,'fall');
+// ---------- 啟動 ----------
+buildGrid();
+async function start(){
+  const cfg=window.FIREBASE_CONFIG;
+  if(!cfg||!cfg.apiKey||!cfg.projectId){gate('尚未設定 Firebase：請把專案設定值貼到 firebase-config.js。',false);return;}
+  if(location.protocol==='file:'){gate('請透過網址（例如 GitHub Pages）開啟這個頁面，直接開啟檔案無法登入。',false);return;}
+  let appMod,authMod,fsMod;
+  try{
+    [appMod,authMod,fsMod]=await Promise.all([import(FB+'firebase-app.js'),import(FB+'firebase-auth.js'),import(FB+'firebase-firestore.js')]);
+  }catch(e){console.error(e);gate('無法載入 Firebase，請檢查網路連線後重新整理。',false);return;}
+  const app=appMod.initializeApp(cfg);
+  const auth=authMod.getAuth(app);
+  const db=fsMod.initializeFirestore(app,{localCache:fsMod.persistentLocalCache()});
+  fb={...fsMod,db,auth};
+  $('btn-signin').addEventListener('click',async()=>{
+    $('gate-err').textContent='';
+    try{await authMod.signInWithPopup(auth,new authMod.GoogleAuthProvider());}
+    catch(e){console.error(e);if(e.code!=='auth/popup-closed-by-user')$('gate-err').textContent='登入失敗：'+(e.code||e.message);}
+  });
+  $('btn-signout').addEventListener('click',async()=>{queueSave.flush();await authMod.signOut(auth);location.reload();});
+  authMod.onAuthStateChanged(auth,async u=>{
+    if(!u){gate('用 Google 帳號登入，就能把小孩的行程存在雲端，並分享給家人朋友一起看、一起改。',true);return;}
+    user=u;myEmail=normalizeEmail(u.email);
+    $('user-email').textContent=myEmail;$('user-email').title=myEmail;
+    gate('載入中⋯',false);
+    try{
+      schedules=await ensureMySchedule();
+      let last=null;try{last=localStorage.getItem('wk_last_sid');}catch(e){}
+      const pick=schedules.find(s=>s.id===last)||schedules.find(s=>s.role==='owner')||schedules[0];
+      $('gate').classList.remove('open');
+      openSchedule(pick.id);
+    }catch(e){console.error(e);gate('載入失敗：'+(e.code||e.message),true);}
+  });
+}
+start();
 </script>
 </body>
 </html>
